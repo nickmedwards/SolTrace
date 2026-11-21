@@ -176,12 +176,12 @@ extern "C" {
 #endif
 
 
-#define ST_WRAP_CB_TRY_CATCH(call, cb) 	  \
-	try { (call); } 					  \
-	catch (const std::exception& e) {     \
-		if (cb) cb(#call, e.what()); 	  \
-		return st_return_code::EXCEPTION; \
-	} 									  \
+// #define ST_WRAP_CB_TRY_CATCH(call, cb) 	  \
+// 	try { (call); } 					  \
+// 	catch (const std::exception& e) {     \
+// 		if (cb) cb(#call, e.what()); 	  \
+// 		return st_return_code::EXCEPTION; \
+// 	} 									  \
 
 namespace fs = std::filesystem;
 
@@ -580,6 +580,8 @@ typedef struct args_group_result {
 } args_group_result;
 STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t pcxt, args_group_result *data) noexcept;
 
+typedef struct empty_args { char c_cpp_compatible; } empty_args;
+
 /*
 create simualtion information -> st_context_v2_t st_create_context_v2();
 free simualtion information   -> int st_free_context_v2(st_context_v2_t pcxt):
@@ -683,7 +685,6 @@ typedef enum st_api_call : st_uint_t {
 	API_CALL_COUNT			// sentinel
 } st_api_call;
 
-typedef struct empty_args {} empty_args;
 
 // argument layouts — one per function signature
 
