@@ -113,13 +113,37 @@ def _find_matching_brace(text: str, open_idx: int) -> Optional[int]:
                 return i
     return None
 
+GLUE_PY_HEADER = """# ***THIS FILE IS GENERATED ON CMAKE BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
+# To modify, see the generation script glue_factory.py.
+
+import ctypes
+from enum import IntEnum
+
+class _has_defaults(ctypes.Structure):
+    def __init__(self, *args, **kwargs):
+        if len(self._field_defaults_):
+            covered = set([f[0] for f in self._fields_[: len(args)]]) | set(kwargs.keys())
+            for (fname, value) in self._field_defaults_:
+                if fname not in covered: kwargs[fname] = value
+        ctypes.Structure.__init__(self, *args, **kwargs)
+
+class _value_mixin:
+    @property
+    def value(self):
+        return { field[0]: _f.value 
+                           if hasattr(_f := getattr(self, field[0]), 'value') else 
+                           _f 
+                 for field in self._fields_ }
+
+"""
+
 ################################################################################
 # functions for making structs that map to argument list of stapi_v2 functions #
 ################################################################################
 
-def clean_stapi_v2_args(args_match: str):
-    cleaned_args = re.sub(r'\s+', ' ', args_match).split(',')
-    return [tuple(type_name.split(maxsplit = 1)) for type_name in cleaned_args]
+# def clean_stapi_v2_args(args_match: str):
+#     cleaned_args = re.sub(r'\s+', ' ', args_match).split(',')
+#     return [tuple(type_name.split(maxsplit = 1)) for type_name in cleaned_args]
 
 def make_args_struct(func_name: str, args: list[tuple[str, str]]):
     # ignore context pointer bc implied 
@@ -251,6 +275,16 @@ def clean_struct_body(struct_body: str) -> list[tuple[str, str]]:
     cleaned = re.sub(r"\s+", " ", padded)
     return [tuple(type_name.strip().rsplit(maxsplit = 1)) for type_name in cleaned.split(';')[:-1]]
 
+def clean_stapi_v2_args(args_match: str):
+    # drop qualifiers
+    unqualified = re.sub(r"\b(const|volatile)\b", "", args_match)
+    # collapse defaults
+    collapsed = re.sub(r"\s*=\s*", "=", unqualified)
+    # pad pointer declarations
+    padded = re.sub(r"\*", " * ", collapsed)
+    cleaned = re.sub(r"\s+", " ", padded).split(',')
+    return [tuple(type_name.rsplit(maxsplit = 1)) for type_name in cleaned]
+
 #########################################################
 # decide what to do with each kind of thing being glued #
 #########################################################
@@ -331,26 +365,51 @@ def track_struct(name: str, body: list[tuple[str, str]], start: int, _cxt: conte
 ################################
 
 def glue_typedef(td: type_def) -> str:
-    return f'{td.name} = {td.py_def}'
+    return f'{td.name} = {td.py_def}\n\n'
 
 def glue_enum(e: enum_def) -> str:
     rt = f'class {e.name}(IntEnum):\n'
     longest = max(*[len(m[0]) for m in e.members])
     for m in e.members:
         rt += f'{_TAB}{m[0]:<{longest}} = {m[1]}\n'
+    return rt + '\n'
+
+def glue_class_list_of_tuples(name: str, members: list[type_def], default_toggle: bool = False):
+    rt = f'{_TAB}{name} = [\n'
+    longest = max(*[len(m.name) + 4 for m in members]) if len(members) > 1 else 0
+    for m in members:
+        _f = f'("{m.name}",'
+        rt += f'{_TAB * 2}{_f:<{longest}} {m.default if default_toggle else m.py_def}),\n'
+    rt += f'{_TAB}]\n'
     return rt
 
 def glue_struct(s: struct_def) -> str:
-    rt = f'class {s.name}(ctypes.Structure):\n{_TAB}_fields_ = [\n'
+    has_defaults = reduce(lambda accum, n: accum or len(n.default) > 0, s.py_def, False)
+    defaults = ''
+    if has_defaults:
+        default_members = [m for m in s.py_def if len(m.default)]
+        defaults = '\n' + glue_class_list_of_tuples('_field_defaults_', default_members, True)
+        # print(default_members)
+        # defaults = f'\n{_TAB}_field_defaults_ = [\n'
+        # longest_default = max(*[len(m.name) + 4 for m in default_members]) \
+        #                   if len(default_members) > 1 else \
+        #                   0
+        
+    # print(has_defaults)
 
-    longest = max(*[len(m.name) + 4 for m in s.py_def]) if len(s.py_def) > 1 else 0
+    rt = f'class {s.name}({"_has_defaults" if has_defaults else "ctypes.Structure"}, _value_mixin):\n'
+    rt += glue_class_list_of_tuples('_fields_', s.py_def)
+    rt += f'{defaults}'
+    # rt += f'\n{_TAB}_fields_ = [\n'
+
+    # longest = max(*[len(m.name) + 4 for m in s.py_def]) if len(s.py_def) > 1 else 0
     
-    for m in s.py_def:
-        _f = f'("{m.name}",'
-        rt += f'{_TAB * 2}{_f:<{longest}} {m.py_def}),\n'
+    # for m in s.py_def:
+    #     _f = f'("{m.name}",'
+    #     rt += f'{_TAB * 2}{_f:<{longest}} {m.py_def}),\n'
     
-    rt += f'{_TAB}]\n'
-    return rt
+    # rt += f'{_TAB}]\n'
+    return rt + '\n'
 
 if __name__ == '__main__':
     if not stapi_v2_h.exists(): sys.exit(1)
@@ -406,16 +465,37 @@ if __name__ == '__main__':
             print('\n', _types, '\n', cxt.structs[_types].resolved)
             for m in cxt.structs[_types].py_def: print(m)
 
+    
+    # for match in _RE_STAPI_V2_FUNC.finditer(stapi_v2_h_str):
+    #     # print('\n', match.group('func'))
+    #     clean_args = clean_stapi_v2_args(match.group('args'))
+    #     # print(clean_args)
+    #     print('\n', make_args_struct(match.group('func'), clean_args))
+    # print('\n\n\nstapi funcs')
+
+
     print('\n\n\nextras')
     for _types in cxt.extras: print(_types, '\n', cxt.extras[_types])
 
     _to_list = lambda _dict: [v for v in _dict.values()]
-    _all = sorted(
-        [*_to_list(cxt.typedefs), *_to_list(cxt.enums), *_to_list(cxt.structs), *_to_list(cxt.extras)], 
-        key = lambda item: item.start)
+    _all = sorted([*_to_list(cxt.typedefs),
+                   *_to_list(cxt.enums),
+                   *_to_list(cxt.structs),
+                   *_to_list(cxt.extras)], 
+                  key = lambda item: item.start)
 
+    glue_f = open(current_dir / 'glue.py', mode='w')
+    glue_f.write(GLUE_PY_HEADER)
     for _ in _all:
-        print(_.start, _.name, _.resolved)
+        if _.resolved:
+            if isinstance(_, type_def):
+                glue_f.write(glue_typedef(_))
+            elif isinstance(_, enum_def):
+                glue_f.write(glue_enum(_))
+            elif isinstance(_, struct_def):
+                glue_f.write(glue_struct(_))
+        # print(_.start, _.name, _.resolved)
+    glue_f.close()
 
 """
 
