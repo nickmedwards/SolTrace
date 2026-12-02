@@ -32,22 +32,34 @@ return st_guard::guarded(nullptr, "st_is_runner_installed", [&]() -> st_return_t
 }
 
 STAPI_V2 st_return_t st_sim_setup(st_context_v2_t  pcxt, 
-								  st_runner_type_t runner_type, 
-								  uint_fast64_t    num_threads,
-								  st_uint_t 	   *seeds,
-								  size_t		   num_seeds) noexcept
+								  st_runner_type_t runner_type,
+								  args_runner_configuration *config) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_return_t {
     CONTEXT(pcxt);
     DATA(cxt);
 
-    delete cxt->p_runner;
-    delete cxt->p_results;
-    cxt->p_runner  = nullptr;
-    cxt->p_results = nullptr;
-
     bool use_embree = runner_type == st_runner_type_t::EMBREE;
     bool use_optix = runner_type == st_runner_type_t::OPTIX;
+
+    // extract values from configuration if provided
+    uint_fast64_t _num_threads;
+    uint_fast64_t _max_depth;
+    bool		  _as_power_tower;
+    // checking if null pointer
+    if (config == nullptr)
+    {
+        _num_threads    = DEFAULT_NUM_THREADS;  // default number of threads set by API marco
+        _max_depth      = 5u;                   // default max depth set by OptixCSP, so just use raw value because ifdef guard seems excessive
+        _as_power_tower = false;                // default to false, has no defined variable/marco, so just use raw value
+    }
+    // core will check if values provided in config are valid
+    else
+    {
+        _num_threads    = config->num_threads;
+        _max_depth      = config->max_depth;
+        _as_power_tower = config->as_power_tower;
+    }
 
     RunnerStatus sts;
     st_return_t  rt;
@@ -98,38 +110,27 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
     if (!use_optix || rt == st_return_code::WARNING_FELLBACK_FROM_OPTIX)
     {
         NativeRunner *temp_native = dynamic_cast<NativeRunner*>(runner);
-        if (seeds != nullptr)
-        {
-            // ensures runtime_error won't be raised
-            if (num_threads != num_seeds)
-            {
-                delete runner;
-                return st_return_code::RUNNER_NUMBER_THREADS_SEEDS_MISMATCH_FAILURE;
-            }
 
-            const std::vector<st_uint_t> temp_seeds(seeds, seeds + num_seeds);
-            temp_native->set_number_of_threads(num_threads, temp_seeds);
-        }
-        else
-        {
-            temp_native->set_number_of_threads(num_threads);
-        }
+        temp_native->set_number_of_threads(_num_threads);
         // by default disable stages
         temp_native->disable_stages();
+
+        if (_as_power_tower) temp_native->enable_power_tower();
+        else                 temp_native->disable_power_tower();
     }
     // otherwise using optix runner
-    else {
-        // if context is located, add for ptx discovery, include ifdef guard b/c need to access OptixRunner
 #ifdef STAPI_V2_OPTIX_SUPPORT
+    else {
+        OptixRunner *temp_optix = dynamic_cast<OptixRunner*>(runner);
+        temp_optix->set_max_ray_depth(_max_depth);
+        
+        // if context is located, add for ptx discovery, include ifdef guard b/c need to access OptixRunner
         if (!cxt->location.empty())
         {
-            OptixRunner *temp_optix = dynamic_cast<OptixRunner*>(runner);
             temp_optix->set_additional_ptx_directory(cxt->location);
         }
-#endif
-        // if using optix runner and requested threads, emit warning that it was ignored 
-        if (num_threads != DEFAULT_NUM_THREADS) rt = st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER;
     }
+#endif
 
     // auto t_setup_start = std::chrono::steady_clock::now();
     
@@ -147,11 +148,17 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
         delete runner;
         return st_return_code::RUNNER_SETUP_FAILURE;
     }
-    
-    cxt->runner_type = runner_type;
-    cxt->p_runner = runner;
+    else
+    {
+        delete cxt->p_runner;
+        delete cxt->p_results;
+        
+        cxt->runner_type = runner_type;
+        cxt->p_runner = runner;
+        cxt->p_results = nullptr;
 
-    return rt;
+        return rt;
+    }
 });
 }
 

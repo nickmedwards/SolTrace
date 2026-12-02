@@ -1396,7 +1396,7 @@ void call_stapi_v2_sim_run_v2(st_context_v2_t pcxt, st_runner_type_t runner_type
     if (runner_type != st_runner_type_t::OPTIX)
         st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1407,7 +1407,7 @@ void call_stapi_v2_sim_report(st_context_v2_t pcxt, st_runner_type_t runner_type
     if (runner_type != st_runner_type_t::OPTIX)
         st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     // hasn't run yet, expect st_return_code::RUNNER_NOT_READY_TO_REPORT
     ASSERT_EQ(st_sim_report(pcxt, st_runner_statistics::RAY_RECORDS),
@@ -1465,7 +1465,7 @@ void test_move_element(st_context_v2_t pcxt, st_runner_type_t runner_type)
 
     st_add_element(pcxt, &reflector_el, refl_opt_id, &reflector_geom, &refl_el_id);
 
-    st_sim_setup(pcxt, runner_type);
+    st_sim_setup(pcxt, runner_type, nullptr);
     st_sim_run_v2(pcxt);
     st_sim_report(pcxt, st_runner_statistics::RAY_RECORDS);
 
@@ -1506,7 +1506,7 @@ void test_move_element(st_context_v2_t pcxt, st_runner_type_t runner_type)
     // move reflector and rerun
     st_element_xyz(pcxt, refl_el_id, -10, 0, 0);
 
-    st_sim_setup(pcxt, runner_type);
+    st_sim_setup(pcxt, runner_type, nullptr);
     st_sim_run_v2(pcxt);
     st_sim_report(pcxt, st_runner_statistics::RAY_RECORDS);
 
@@ -1555,7 +1555,7 @@ void call_stapi_v2_write_results_csv(st_context_v2_t  pcxt,
     if (runner_type != st_runner_type_t::OPTIX)
         st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1575,7 +1575,7 @@ void call_stapi_v2_write_group_results_json(st_context_v2_t  pcxt,
     if (runner_type != st_runner_type_t::OPTIX)
         st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1595,7 +1595,7 @@ void call_stapi_v2_locations(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type), 
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr), 
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt), 
               st_return_code::SUCCESS);
@@ -1628,7 +1628,7 @@ void call_stapi_v2_cosines(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1661,7 +1661,7 @@ void call_stapi_v2_elementmap(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1692,7 +1692,7 @@ void call_stapi_v2_stagemap(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1722,7 +1722,7 @@ void call_stapi_v2_raynumbers(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1752,7 +1752,7 @@ void call_stapi_v2_sun_stats(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1789,7 +1789,7 @@ void call_stapi_v2_get_results_data(st_context_v2_t  pcxt,
 {
     st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);
@@ -1845,7 +1845,7 @@ void call_stapi_v2_get_grouped_results_data(st_context_v2_t  pcxt,
     if (runner_type != st_runner_type_t::OPTIX)
         st_sim_rays(pcxt, 1000, 10000);
 
-    ASSERT_EQ(st_sim_setup(pcxt, runner_type),
+    ASSERT_EQ(st_sim_setup(pcxt, runner_type, nullptr),
               st_return_code::SUCCESS);
     ASSERT_EQ(st_sim_run_v2(pcxt),
               st_return_code::SUCCESS);

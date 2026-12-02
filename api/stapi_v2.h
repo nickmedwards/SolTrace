@@ -514,11 +514,14 @@ STAPI_V2 st_return_t st_export_json_file(st_context_v2_t pcxt, const char *filen
 STAPI_V2 st_return_t st_get_installed_runners(uint8_t *installed) noexcept;
 STAPI_V2 st_return_t st_is_runner_installed(st_runner_type_t type,
                                             bool             *installed) noexcept;
+typedef struct args_runner_configuration {
+	uint_fast64_t num_threads;
+	uint_fast64_t max_depth;
+	bool		  as_power_tower;
+} args_runner_configuration;
 STAPI_V2 st_return_t st_sim_setup(st_context_v2_t  pcxt, 
-								  st_runner_type_t runner_type, 
-								  uint_fast64_t    num_threads = DEFAULT_NUM_THREADS,
-								  st_uint_t 	   *seeds = nullptr,
-								  size_t		   num_seeds = 0) noexcept;
+								  st_runner_type_t runner_type,
+								  args_runner_configuration *config) noexcept;
 STAPI_V2 st_return_t st_sim_run_v2(st_context_v2_t pcxt) noexcept;
 STAPI_V2 st_return_t st_sim_report(st_context_v2_t pcxt, int level) noexcept;
 
@@ -942,9 +945,7 @@ typedef struct args_st_is_runner_installed {
 
 typedef struct args_st_sim_setup {
 	st_runner_type_t runner_type;
-	uint_fast64_t    num_threads = DEFAULT_NUM_THREADS;
-	st_uint_t 	 	 *seeds = nullptr;
-	size_t		     num_seeds = 0;
+	args_runner_configuration *config;
 } args_st_sim_setup;
 
 typedef empty_args args_st_sim_run_v2;

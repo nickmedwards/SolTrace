@@ -78,77 +78,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locate_context", [&]() -> s
 });
 }
 
-////////////////////////////////
-// Simlulation Data Functions //
-////////////////////////////////
-
-// functions for SolTrace data management
-// // functions for simulation data management thru json strings
-// STAPI_V2 st_return_t st_read_input_json(st_context_v2_t pcxt, const char *json) noexcept
-// {
-// return st_guard::guarded(st_utils::get_cb(pcxt), [&]() -> st_return_t {
-//     CONTEXT(pcxt);
-//     DATA(cxt);
-
-//     data->import_json_string(json);
-//     return st_return_code::SUCCESS;
-// });
-// }
-
-// STAPI_V2 st_return_t st_read_input_json_file(st_context_v2_t pcxt, const char *filename) noexcept
-// {
-// return st_guard::guarded(st_utils::get_cb(pcxt), [&]() -> st_return_t {
-// 	CONTEXT(pcxt);
-//     DATA(cxt);
-    
-//     data->import_json_file(std::string(filename));
-//     return st_return_code::SUCCESS;
-// });
-// }
-
-// // functions for writing input files for SolTrace
-// STAPI_V2 st_return_t st_export_json_file(st_context_v2_t pcxt, const char *filename)
-// {
-//     CONTEXT(pcxt);
-//     DATA(cxt);
-
-//     ST_WRAP_CB_TRY_CATCH(data->export_json_file(std::string(filename)), cxt->p_cb);
-//     return st_return_code::SUCCESS;
-// }
-
-///////////////////////////////////
-// Simlulation Results Functions //
-///////////////////////////////////
-
-// STAPI_V2 st_return_t st_write_results_csv(st_context_v2_t pcxt, 
-// 										  const char 	  *filename, 
-// 										  int 			  precision)
-// {
-//     CONTEXT(pcxt);
-//     RESULT(cxt);
-
-//     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
-//         return st_return_code::RESULT_NOT_REPORTED;
-
-//     ST_WRAP_CB_TRY_CATCH(result->write_csv_file(filename, precision), cxt->p_cb);
-//     return st_return_code::SUCCESS;
-// }
-
-// STAPI_V2 st_return_t st_write_group_results_json(st_context_v2_t pcxt, 
-// 										         const char 	 *filename, 
-// 										         int 			 precision,
-//                                                  int             indent)
-// {
-//     CONTEXT(pcxt);
-//     RESULT(cxt);
-
-//     if (cxt->report_level == RunnerStatistics::RAY_RECORDS)
-//         return st_return_code::RESULT_NOT_REPORTED;
-
-//     ST_WRAP_CB_TRY_CATCH(result->write_group_json_file(filename, precision, indent), cxt->p_cb);
-//     return st_return_code::SUCCESS;
-// }
-
 // TODO: make a way to get group results (number too)
 //       make checks positive
 
@@ -465,9 +394,7 @@ STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
                 {
                     code = st_sim_setup(pcxt, 
                                         call_args->payload.sim_setup_args.runner_type,
-                                        call_args->payload.sim_setup_args.num_threads,
-                                        call_args->payload.sim_setup_args.seeds,
-                                        call_args->payload.sim_setup_args.num_seeds);
+                                        call_args->payload.sim_setup_args.config);
                     break;
                 }
                 case st_api_call::CALL_ST_SIM_RUN_V2:

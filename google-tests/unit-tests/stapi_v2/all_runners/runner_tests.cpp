@@ -41,7 +41,7 @@ TEST(RunnerTests, RunnersSetupNative)
     LOAD_TEST_JSON();
     
     EXPECT_EQ(
-        st_sim_setup(pcxt, st_runner_type_t::NATIVE),
+        st_sim_setup(pcxt, st_runner_type_t::NATIVE, nullptr),
         st_return_code::SUCCESS);
 
     CLEANUP_TEST_CXT();
@@ -54,7 +54,7 @@ TEST(RunnerTests, RunnersSetupEmbree)
     LOAD_TEST_JSON();
     
     EXPECT_EQ(
-        st_sim_setup(pcxt, st_runner_type_t::EMBREE),
+        st_sim_setup(pcxt, st_runner_type_t::EMBREE, nullptr),
         st_return_code::SUCCESS);
 
     CLEANUP_TEST_CXT();
@@ -67,38 +67,8 @@ TEST(RunnerTests, RunnersSetupOptix)
     LOAD_TEST_JSON();
     
     EXPECT_EQ(
-        st_sim_setup(pcxt, st_runner_type_t::OPTIX),
+        st_sim_setup(pcxt, st_runner_type_t::OPTIX, nullptr),
         st_return_code::SUCCESS);
-
-    CLEANUP_TEST_CXT();
-}
-
-TEST(RunnerTests, RunnersSetupMismatch)
-{
-    SETUP_TEST_CXT();
-
-    LOAD_TEST_JSON();
-
-    unsigned int *seeds_test = new unsigned int[2] { 608, 303, };
-
-    EXPECT_EQ(
-        st_sim_setup(pcxt, st_runner_type_t::NATIVE, 3, seeds_test, 2),
-        st_return_code::RUNNER_NUMBER_THREADS_SEEDS_MISMATCH_FAILURE);
-
-    delete[] seeds_test;
-
-    CLEANUP_TEST_CXT();
-}
-
-TEST(RunnerTests, RunnersSetupIgnoreWarning)
-{
-    SETUP_TEST_CXT();
-
-    LOAD_TEST_JSON();
-
-    EXPECT_EQ(
-        st_sim_setup(pcxt, st_runner_type_t::OPTIX, 1),
-        st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER);
 
     CLEANUP_TEST_CXT();
 }
