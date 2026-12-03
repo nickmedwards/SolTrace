@@ -20,6 +20,7 @@
 #include "trace.hpp"
 #include "trace_logger.hpp"
 
+using SolTrace::Runner::RunnerState;
 using SolTrace::Runner::RunnerStatistics;
 using SolTrace::Result::GroupResult;
 
@@ -28,9 +29,7 @@ namespace SolTrace::NativeRunner
 
     NativeRunner::NativeRunner() : SimulationRunner(),
                                    as_power_tower(false),
-                                   number_of_threads(1),
-                                   ready_to_run(false),
-                                   ready_to_report(false)
+                                   number_of_threads(1)
     {
         this->my_logger = make_trace_logger();
         this->my_manager = make_thread_manager(this->my_logger);
@@ -52,6 +51,7 @@ namespace SolTrace::NativeRunner
 
     RunnerStatus NativeRunner::setup_simulation(SimulationData *data)
     {
+        this->reset_state();
 
         RunnerStatus sts;
 
@@ -68,7 +68,7 @@ namespace SolTrace::NativeRunner
             sts = this->setup_elements(data);
         
         if (sts == RunnerStatus::SUCCESS)
-            this->set_ready_to_run(true);
+            this->set_state(RunnerState::READY);
 
         return sts;
     }
@@ -312,9 +312,13 @@ namespace SolTrace::NativeRunner
 
     RunnerStatus NativeRunner::run_simulation()
     {
+        RunnerStatus sts = this->runnable();
+
+        if (sts != RunnerStatus::SUCCESS) return sts;
+
         this->set_seeds();
 
-        RunnerStatus sts = trace_native(
+        sts = trace_native(
             this->my_manager,
             this->my_logger,
             &this->tsys,
@@ -326,7 +330,7 @@ namespace SolTrace::NativeRunner
             this->tsys.sim_errors_optical,
             this->as_power_tower);
         
-        if (sts == RunnerStatus::SUCCESS) this->set_ready_to_report(true);
+        if (sts == RunnerStatus::SUCCESS || sts == RunnerStatus::MAXRAYS) this->set_state(RunnerState::RAN);
 
         return sts;
     }
@@ -353,7 +357,9 @@ namespace SolTrace::NativeRunner
             return RunnerStatus::ERROR;
         }
 
-        RunnerStatus retval = RunnerStatus::SUCCESS;
+        RunnerStatus retval = this->reportable();
+
+        if (retval != RunnerStatus::SUCCESS) return retval;
 
         const TSystem *sys = this->get_system();
         const TRayData& ray_data = sys->RayData;

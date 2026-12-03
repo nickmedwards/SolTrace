@@ -51,9 +51,6 @@ namespace SolTrace::NativeRunner
             return tsys.HitRayCount;
         }
 
-        bool is_ready_to_run() const override { return this->ready_to_run; }
-        bool is_ready_to_report() const override { return this->ready_to_report; }
-
         // Runner options
         void disable_power_tower() { this->as_power_tower = false; }
         void enable_power_tower() { this->as_power_tower = true; }
@@ -168,12 +165,6 @@ namespace SolTrace::NativeRunner
     private:
         // could use FRIEND_TEST macro, however to avoid linking gtest to prod, forward declare test class and make it a friend
         friend class ::grouped_results_NativeRunner_helper;
-    
-    protected:
-        bool ready_to_run;
-        bool ready_to_report;
-        void set_ready_to_run(bool ready) override { this->ready_to_run = ready; }
-        void set_ready_to_report(bool ready) override { this->ready_to_report = ready; }
     };
 
 } // namespace SolTrace::NativeRunner

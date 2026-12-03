@@ -8,6 +8,7 @@
 #include <sstream>
 #include <stdexcept>
 
+using SolTrace::Runner::RunnerState;
 using SolTrace::Runner::RunnerStatistics;
 using SolTrace::Runner::RunnerStatus;
 using SolTrace::Runner::SimulationRunner;
@@ -18,8 +19,6 @@ OptixRunner::OptixRunner()
     : SimulationRunner(),
       m_simdata(nullptr),
       m_sys(),
-      ready_to_run(false),
-      ready_to_report(false),
       m_timer_report(),
       m_timer_get_output(),
       m_timer_report_loop()
@@ -88,6 +87,7 @@ RunnerStatus OptixRunner::setup_simulation(SimulationData* data)
 
     // Reset
     this->m_sys.reset();
+    this->reset_state();
 
     data->enforce_elements_ready();
 
@@ -102,7 +102,7 @@ RunnerStatus OptixRunner::setup_simulation(SimulationData* data)
 
     m_sys.initialize();
 
-    if (sts == RunnerStatus::SUCCESS) this->set_ready_to_run(true);
+    if (sts == RunnerStatus::SUCCESS) this->set_state(RunnerState::READY);
 
     return sts;
 }
@@ -488,9 +488,12 @@ RunnerStatus OptixRunner::run_simulation()
 
 RunnerStatus OptixRunner::run_simulation_core()
 {
+    RunnerStatus sts = this->runnable();
+
+    if (sts != RunnerStatus::SUCCESS) return sts;
 
     m_sys.run();
-    this->set_ready_to_report(true);
+    this->set_state(RunnerState::RAN);
 
     return m_sys.max_rays_reached() ? RunnerStatus::MAXRAYS
                                     : RunnerStatus::SUCCESS;
@@ -635,6 +638,8 @@ void OptixRunner::append_ray_records(
 
 RunnerStatus OptixRunner::report_simulation(SimulationResult* result, int level)
 {
+    if (this->reportable() != RunnerStatus::SUCCESS) return RunnerStatus::ERROR;
+ 
     m_timer_report.reset();
     m_timer_get_output.reset();
     m_timer_report_loop.reset();

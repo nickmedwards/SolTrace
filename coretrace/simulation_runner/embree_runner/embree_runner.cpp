@@ -10,6 +10,7 @@
 
 namespace SolTrace::EmbreeRunner
 {
+    using SolTrace::Runner::RunnerState;
     using SolTrace::Runner::RunnerStatus;
 
     using SolTrace::NativeRunner::telement_ptr;
@@ -55,9 +56,13 @@ namespace SolTrace::EmbreeRunner
 
     RunnerStatus EmbreeRunner::run_simulation()
     {
+        RunnerStatus sts = this->runnable();
+
+        if (sts != RunnerStatus::SUCCESS) return sts;
+
         this->set_seeds();
 
-        RunnerStatus sts = trace_embree(
+        sts = trace_embree(
             this->my_manager,
             this->my_logger,
             &this->tsys,
@@ -70,7 +75,7 @@ namespace SolTrace::EmbreeRunner
             this->tsys.sim_errors_optical,
             this->embree_scene);
 
-        if (sts == RunnerStatus::SUCCESS) this->set_ready_to_report(true);
+        if (sts == RunnerStatus::SUCCESS || sts == RunnerStatus::MAXRAYS) this->set_state(RunnerState::RAN);
 
         return sts;
     }

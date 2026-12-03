@@ -53,6 +53,12 @@ namespace SolTrace::Runner
         STATISTICS_COUNT // sentinel
     };
 
+    enum RunnerState {
+        CREATED,
+        READY,
+        RAN
+    };
+
     class SimulationRunner
     {
     public:
@@ -80,14 +86,31 @@ namespace SolTrace::Runner
         virtual uint_fast64_t get_number_rays_launched() const = 0;
         virtual uint_fast64_t get_number_rays_traced() const = 0;
 
-        virtual bool is_ready_to_run() const = 0;
-        virtual bool is_ready_to_report() const = 0;
+        bool is_ready_to_run() const    { return this->state == RunnerState::READY; };
+        bool is_ready_to_report() const { return this->state == RunnerState::RAN; };
+
+        void reset_state() { this->set_state(RunnerState::CREATED); };
+        RunnerStatus runnable()
+        {
+            // if already ran, reset the runner to allow for a new run
+            if (this->state > RunnerState::READY)
+                this->set_state(RunnerState::READY);
+            // if the runner is not ready to run, return an error status
+            else if (this->state < RunnerState::READY)
+                return RunnerStatus::ERROR;
+            return RunnerStatus::SUCCESS;
+        };
+        RunnerStatus reportable()
+        {
+            // if the runner is not ready to report, return an error status
+            if (this->state < RunnerState::RAN)
+                return RunnerStatus::ERROR;
+            return RunnerStatus::SUCCESS;
+        };
 
     protected:
-        bool ready_to_run = false;
-        bool ready_to_report = false;
-        virtual void set_ready_to_run(bool ready) = 0;
-        virtual void set_ready_to_report(bool ready) = 0;
+        RunnerState state = RunnerState::CREATED;
+        void set_state(RunnerState new_state) { this->state = new_state; };
     };
 
 } // namespace SolTrace::Runner
