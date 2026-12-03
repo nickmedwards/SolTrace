@@ -23,27 +23,10 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_simulation_parameters",
 
     data->set_include_sun_shape_errors(params->include_sun_shape_errors);
     data->set_include_optical_errors(params->include_optical_errors);
-    // data->set_as_power_tower(params->as_power_tower);
 
     return st_return_code::SUCCESS;
 });
 }
-
-// STAPI_V2 st_return_t st_sim_params(st_context_v2_t pcxt,
-// 								   uint_fast64_t   raycount,
-// 								   uint_fast64_t   maxcount,
-// 								   bool 		   include_dynamic_group) noexcept
-// {
-// return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_params", [&]() -> st_return_t {
-// 	CONTEXT(pcxt);
-//     DATA(cxt);
-    
-//     data->set_number_of_rays(raycount);
-//     data->set_max_rays_traced(maxcount);
-//     data->set_as_power_tower(include_dynamic_group);
-//     return st_return_code::SUCCESS;
-// });
-// }
 
 STAPI_V2 st_return_t st_sim_rays(st_context_v2_t pcxt,
 								 uint_fast64_t   raycount,
@@ -58,18 +41,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_rays", [&]() -> st_retu
     return st_return_code::SUCCESS;
 });
 }
-
-// STAPI_V2 st_return_t st_sim_power_tower(st_context_v2_t pcxt,
-// 								        bool 		    is_power_tower) noexcept
-// {
-// return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_power_tower", [&]() -> st_return_t {
-// 	CONTEXT(pcxt);
-//     DATA(cxt);
-
-//     data->set_as_power_tower(is_power_tower);
-//     return st_return_code::SUCCESS;
-// });
-// }
 
 STAPI_V2 st_return_t st_sim_errors(st_context_v2_t pcxt,
 								   bool			   include_sun_shape,
@@ -146,7 +117,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_simulation_parameters",
 
     params->include_sun_shape_errors = data->get_include_sun_shape_errors();
     params->include_optical_errors = data->get_include_optical_errors();
-    // params->as_power_tower = data->get_as_power_tower();
 
     return st_return_code::SUCCESS;
 });

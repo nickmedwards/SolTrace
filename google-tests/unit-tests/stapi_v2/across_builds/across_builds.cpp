@@ -92,24 +92,7 @@ void call_stapi_v2_set_simulation_parameters(st_context_v2_t pcxt)
     ASSERT_EQ(rt_params.longitude,                _params.longitude);
     ASSERT_EQ(rt_params.include_sun_shape_errors, _params.include_sun_shape_errors);
     ASSERT_EQ(rt_params.include_optical_errors,   _params.include_optical_errors);
-    // ASSERT_EQ(rt_params.as_power_tower,           _params.as_power_tower);
 }
-
-// void call_stapi_v2_sim_params(st_context_v2_t pcxt)
-// {
-//     ASSERT_EQ(
-//         st_sim_params(pcxt, 1, 100, true), 
-//         st_return_code::SUCCESS);
-
-//     args_simulation_parameters rt_params;
-//     ASSERT_EQ(
-//         st_get_simulation_parameters(pcxt, &rt_params),
-//         st_return_code::SUCCESS);
-
-//     ASSERT_EQ(rt_params.number_of_rays, 1);
-//     ASSERT_EQ(rt_params.max_number_of_rays, 100);
-//     ASSERT_EQ(rt_params.as_power_tower, true);
-// }
 
 void call_stapi_v2_sim_rays(st_context_v2_t pcxt)
 {
@@ -126,20 +109,6 @@ void call_stapi_v2_sim_rays(st_context_v2_t pcxt)
     ASSERT_EQ(rt_params.number_of_rays, 1);
     ASSERT_EQ(rt_params.max_number_of_rays, 100);
 }
-
-// void call_stapi_v2_sim_power_tower(st_context_v2_t pcxt)
-// {
-//     ASSERT_EQ(
-//         st_sim_power_tower(pcxt, true),
-//         st_return_code::SUCCESS);
-
-//     args_simulation_parameters rt_params;
-//     ASSERT_EQ(
-//         st_get_simulation_parameters(pcxt, &rt_params),
-//         st_return_code::SUCCESS);
-
-//     ASSERT_EQ(rt_params.as_power_tower, true);
-// }
 
 void call_stapi_v2_sim_errors(st_context_v2_t pcxt)
 {
@@ -230,7 +199,6 @@ void call_stapi_v2_get_simulation_parameters(st_context_v2_t pcxt)
     ASSERT_EQ(rt_params.longitude,                _params.longitude);
     ASSERT_EQ(rt_params.include_sun_shape_errors, _params.include_sun_shape_errors);
     ASSERT_EQ(rt_params.include_optical_errors,   _params.include_optical_errors);
-    // ASSERT_EQ(rt_params.as_power_tower,           _params.as_power_tower);
 }
 
 // functions to add/remove/set optical properties

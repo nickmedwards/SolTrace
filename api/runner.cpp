@@ -31,8 +31,8 @@ return st_guard::guarded(nullptr, "st_is_runner_installed", [&]() -> st_return_t
 });
 }
 
-STAPI_V2 st_return_t st_sim_setup(st_context_v2_t  pcxt, 
-								  st_runner_type_t runner_type,
+STAPI_V2 st_return_t st_sim_setup(st_context_v2_t           pcxt, 
+								  st_runner_type_t          runner_type,
 								  args_runner_configuration *config) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_return_t {

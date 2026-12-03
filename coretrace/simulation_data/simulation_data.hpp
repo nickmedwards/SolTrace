@@ -347,15 +347,6 @@ public:
     {
         this->my_parameters.include_optical_errors = e;
     }
-    
-    // const bool get_as_power_tower() const
-    // {
-    //     return this->my_parameters.as_power_tower;
-    // }
-    // void set_as_power_tower(bool pt)
-    // {
-    //     this->my_parameters.as_power_tower = pt;
-    // }
 
     SimulationParameters &get_simulation_parameters()
     {

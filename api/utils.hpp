@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include "stapi_v2.h"
 
 #include "../coretrace/simulation_data/simulation_data_export.hpp"
@@ -15,6 +16,7 @@
 #include "../coretrace/simulation_runner/optix_runner/optix_runner.hpp"
 #endif
 
+namespace fs = std::filesystem;
 using SolTrace::Runner::SimulationRunner;
 using SolTrace::Runner::RunnerStatus;
 using SolTrace::Runner::RunnerStatistics;

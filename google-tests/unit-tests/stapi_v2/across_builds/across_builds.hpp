@@ -53,7 +53,9 @@ call_stapi_v2_get_results_data             [x]      [x]      [x]    [x]
 #ifndef STAPI_V2_ACROSS_BUILDS_H
 #define STAPI_V2_ACROSS_BUILDS_H
 
+#include <filesystem>
 #include "../../../../api/stapi_v2.h"
+namespace fs = std::filesystem;
 
 #define SETUP_TEST_CXT()                         \
     st_context_v2_t pcxt;                        \
@@ -86,9 +88,7 @@ void call_stapi_v2_read_input_json_file(st_context_v2_t pcxt);
 
 // functions for simulation data management directly
 void call_stapi_v2_set_simulation_parameters(st_context_v2_t pcxt);
-// void call_stapi_v2_sim_params(st_context_v2_t pcxt);
 void call_stapi_v2_sim_rays(st_context_v2_t pcxt);
-// void call_stapi_v2_sim_power_tower(st_context_v2_t pcxt);
 void call_stapi_v2_sim_errors(st_context_v2_t pcxt);
 void call_stapi_v2_sim_location(st_context_v2_t pcxt);
 void call_stapi_v2_sim_tolerance(st_context_v2_t pcxt);

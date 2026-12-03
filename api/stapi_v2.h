@@ -135,21 +135,6 @@ other items
 #define STAPI_V2
 #endif
 
-#include <filesystem>
-
-// #include "../coretrace/simulation_data/simulation_data_export.hpp"
-// #include "../coretrace/simulation_results/simulation_result_export.hpp"
-// #include "../coretrace/simulation_runner/native_runner/native_runner.hpp"
-// #include "../coretrace/simulation_runner/simulation_runner.hpp"
-
-// #ifdef STAPI_V2_EMBREE_SUPPORT
-// #include "../coretrace/simulation_runner/embree_runner/embree_runner.hpp"
-// #endif
-
-// #ifdef STAPI_V2_OPTIX_SUPPORT
-// #include "../coretrace/simulation_runner/optix_runner/optix_runner.hpp"
-// #endif
-
 /* macros for fetching pointers */
 #define CONTEXT(p)                                                       \
     st_context *cxt = reinterpret_cast<st_context*>(p);                  \
@@ -174,24 +159,6 @@ extern "C" {
 #ifndef M_PI
 	#define M_PI 3.141592653589793238462643
 #endif
-
-
-// #define ST_WRAP_CB_TRY_CATCH(call, cb) 	  \
-// 	try { (call); } 					  \
-// 	catch (const std::exception& e) {     \
-// 		if (cb) cb(#call, e.what()); 	  \
-// 		return st_return_code::EXCEPTION; \
-// 	} 									  \
-
-namespace fs = std::filesystem;
-
-// using SolTrace::Runner::SimulationRunner;
-// using SolTrace::Runner::RunnerStatus;
-// using SolTrace::Runner::RunnerStatistics;
-// using SolTrace::NativeRunner::NativeRunner;
-// using SolTrace::Data::Aperture;
-// using SolTrace::Data::single_element_ptr;
-// using spcm = SolTrace::Data::SolarPositionCalculationMethod;
 
 typedef uint32_t st_uint_t;
 
@@ -265,16 +232,6 @@ enum st_runner_statistics {
 
 typedef int (*p_callback)(const char* loc, const char* msg);
 
-// typedef struct st_context {
-// 	SimulationData*   p_data	   = nullptr;
-// 	st_runner_type_t  runner_type  = st_runner_type_t::RUNNER_COUNT;
-// 	SimulationRunner* p_runner	   = nullptr;
-// 	RunnerStatistics  report_level = RunnerStatistics::STATISTICS_COUNT;
-// 	SimulationResult* p_results	   = nullptr;
-// 	p_callback		  p_cb	   	   = nullptr;
-// 	fs::path		  location;
-// } st_context;
-
 typedef void* st_context_v2_t;
 
 ////////////////////////////////
@@ -307,17 +264,10 @@ typedef struct args_simulation_parameters {
 	bool 		  include_sun_shape_errors;
 	bool 		  include_optical_errors;
 } args_simulation_parameters;
-// bool 		  as_power_tower;
 STAPI_V2 st_return_t st_set_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) noexcept;
-// STAPI_V2 st_return_t st_sim_params(st_context_v2_t pcxt,
-// 								   uint_fast64_t   raycount,
-// 								   uint_fast64_t   maxcount,
-// 								   bool			   include_dynamic_group) noexcept;
 STAPI_V2 st_return_t st_sim_rays(st_context_v2_t pcxt,
 								 uint_fast64_t   raycount,
 								 uint_fast64_t   maxcount) noexcept;
-// STAPI_V2 st_return_t st_sim_power_tower(st_context_v2_t pcxt,
-// 								        bool 		    is_power_tower) noexcept;
 STAPI_V2 st_return_t st_sim_errors(st_context_v2_t pcxt,
 								   bool			   include_sun_shape,
 								   bool			   include_optics) noexcept;
@@ -519,8 +469,8 @@ typedef struct args_runner_configuration {
 	uint_fast64_t max_depth;
 	bool		  as_power_tower;
 } args_runner_configuration;
-STAPI_V2 st_return_t st_sim_setup(st_context_v2_t  pcxt, 
-								  st_runner_type_t runner_type,
+STAPI_V2 st_return_t st_sim_setup(st_context_v2_t  			pcxt, 
+								  st_runner_type_t 			runner_type,
 								  args_runner_configuration *config) noexcept;
 STAPI_V2 st_return_t st_sim_run_v2(st_context_v2_t pcxt) noexcept;
 STAPI_V2 st_return_t st_sim_report(st_context_v2_t pcxt, int level) noexcept;
@@ -542,13 +492,13 @@ STAPI_V2 st_return_t st_write_group_results_json(st_context_v2_t pcxt,
 // functions to get results directly
 STAPI_V2 st_return_t st_num_intersections(st_context_v2_t pcxt, uint_fast64_t *num_intersections) noexcept;
 STAPI_V2 st_return_t st_locations(st_context_v2_t pcxt,
-									 double 		 *loc_x,
-									 double 		 *loc_y,
-									 double 		 *loc_z) noexcept;
+								  double 		  *loc_x,
+								  double 		  *loc_y,
+								  double 		  *loc_z) noexcept;
 STAPI_V2 st_return_t st_cosines(st_context_v2_t pcxt,
-							 	   double 		   *cos_x,
-							 	   double 		   *cos_y,
-							 	   double 		   *cos_z) noexcept;
+							 	double 		    *cos_x,
+							 	double 		    *cos_y,
+							 	double 		    *cos_z) noexcept;
 STAPI_V2 st_return_t st_elementmap(st_context_v2_t pcxt, uint_fast64_t *element_map) noexcept;
 STAPI_V2 st_return_t st_stagemap(st_context_v2_t pcxt, uint_fast64_t *stage_map) noexcept;
 STAPI_V2 st_return_t st_raynumbers(st_context_v2_t pcxt, uint_fast64_t *ray_numbers) noexcept;
@@ -631,9 +581,7 @@ typedef enum st_api_call : st_uint_t {
     CALL_ST_READ_INPUT_JSON_FILE,
 	// functions for simulation data management directly
 	CALL_ST_SET_SIMULATION_PARAMETERS,
-	// CALL_ST_SIM_PARAMS,
 	CALL_ST_SIM_RAYS,
-	// CALL_ST_SIM_POWER_TOWER,
 	CALL_ST_SIM_ERRORS,
 	CALL_ST_SIM_LOCATION,
 	CALL_ST_SIM_TOLERANCE,
@@ -707,20 +655,10 @@ typedef struct args_st_set_simulation_parameters {
 	args_simulation_parameters *params;
 } args_st_set_simulation_parameters; 
 
-// typedef struct args_st_sim_params {
-// 	uint_fast64_t raycount;
-// 	uint_fast64_t maxcount;
-// 	bool 		  include_dynamic_group;
-// } args_st_sim_params;
-
 typedef struct args_st_sim_rays {
 	uint_fast64_t raycount;
 	uint_fast64_t maxcount;
 } args_st_sim_rays;
-
-// typedef struct args_st_sim_power_tower {
-// 	bool is_power_tower;
-// } args_st_sim_power_tower;
 
 typedef struct args_st_sim_errors {
 	bool include_sun_shape;
@@ -1016,9 +954,7 @@ typedef union st_api_call_payload {
 	args_st_read_input_json_file read_input_json_file_args;
 	// functions for simulation data management directly
 	args_st_set_simulation_parameters set_simulation_parameters_args;
-	// args_st_sim_params 	  			  sim_params_args;
 	args_st_sim_rays 	  			  sim_rays_args;
-	// args_st_sim_power_tower  		  sim_power_tower_args;
 	args_st_sim_errors 	  			  sim_errors_args;
 	args_st_sim_location  			  sim_location_args;
 	args_st_sim_tolerance 			  sim_tolerance_args;
