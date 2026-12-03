@@ -11,14 +11,14 @@ TEST(DataTests, DataSetSimulationParams)
     CLEANUP_TEST_CXT();
 }
 
-TEST(DataTests, DataParams)
-{
-    SETUP_TEST_CXT();
+// TEST(DataTests, DataParams)
+// {
+//     SETUP_TEST_CXT();
 
-    call_stapi_v2_sim_params(pcxt);
+//     call_stapi_v2_sim_params(pcxt);
     
-    CLEANUP_TEST_CXT();
-}
+//     CLEANUP_TEST_CXT();
+// }
 
 TEST(DataTests, DataRays)
 {
@@ -29,14 +29,14 @@ TEST(DataTests, DataRays)
     CLEANUP_TEST_CXT();
 }
 
-TEST(DataTests, DataPowerTower)
-{
-    SETUP_TEST_CXT();
+// TEST(DataTests, DataPowerTower)
+// {
+//     SETUP_TEST_CXT();
 
-    call_stapi_v2_sim_power_tower(pcxt);
+//     call_stapi_v2_sim_power_tower(pcxt);
     
-    CLEANUP_TEST_CXT();
-}
+//     CLEANUP_TEST_CXT();
+// }
 
 TEST(DataTests, DataErrors)
 {

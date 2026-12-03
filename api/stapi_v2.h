@@ -306,18 +306,18 @@ typedef struct args_simulation_parameters {
 	double 		  longitude;
 	bool 		  include_sun_shape_errors;
 	bool 		  include_optical_errors;
-	bool 		  as_power_tower;
 } args_simulation_parameters;
+// bool 		  as_power_tower;
 STAPI_V2 st_return_t st_set_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) noexcept;
-STAPI_V2 st_return_t st_sim_params(st_context_v2_t pcxt,
-								   uint_fast64_t   raycount,
-								   uint_fast64_t   maxcount,
-								   bool			   include_dynamic_group) noexcept;
+// STAPI_V2 st_return_t st_sim_params(st_context_v2_t pcxt,
+// 								   uint_fast64_t   raycount,
+// 								   uint_fast64_t   maxcount,
+// 								   bool			   include_dynamic_group) noexcept;
 STAPI_V2 st_return_t st_sim_rays(st_context_v2_t pcxt,
 								 uint_fast64_t   raycount,
 								 uint_fast64_t   maxcount) noexcept;
-STAPI_V2 st_return_t st_sim_power_tower(st_context_v2_t pcxt,
-								        bool 		    is_power_tower) noexcept;
+// STAPI_V2 st_return_t st_sim_power_tower(st_context_v2_t pcxt,
+// 								        bool 		    is_power_tower) noexcept;
 STAPI_V2 st_return_t st_sim_errors(st_context_v2_t pcxt,
 								   bool			   include_sun_shape,
 								   bool			   include_optics) noexcept;
@@ -325,7 +325,7 @@ STAPI_V2 st_return_t st_sim_location(st_context_v2_t pcxt,
 								     double		     latitude,
 								     double		     longitude) noexcept;
 STAPI_V2 st_return_t st_sim_tolerance(st_context_v2_t pcxt, double tolerance) noexcept;
-STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, double seed) noexcept;
+STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, uint_fast64_t seed) noexcept;
 STAPI_V2 st_return_t st_get_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) noexcept;
 
 // functions to add/remove/set optical properties
@@ -631,9 +631,9 @@ typedef enum st_api_call : st_uint_t {
     CALL_ST_READ_INPUT_JSON_FILE,
 	// functions for simulation data management directly
 	CALL_ST_SET_SIMULATION_PARAMETERS,
-	CALL_ST_SIM_PARAMS,
+	// CALL_ST_SIM_PARAMS,
 	CALL_ST_SIM_RAYS,
-	CALL_ST_SIM_POWER_TOWER,
+	// CALL_ST_SIM_POWER_TOWER,
 	CALL_ST_SIM_ERRORS,
 	CALL_ST_SIM_LOCATION,
 	CALL_ST_SIM_TOLERANCE,
@@ -707,20 +707,20 @@ typedef struct args_st_set_simulation_parameters {
 	args_simulation_parameters *params;
 } args_st_set_simulation_parameters; 
 
-typedef struct args_st_sim_params {
-	uint_fast64_t raycount;
-	uint_fast64_t maxcount;
-	bool 		  include_dynamic_group;
-} args_st_sim_params;
+// typedef struct args_st_sim_params {
+// 	uint_fast64_t raycount;
+// 	uint_fast64_t maxcount;
+// 	bool 		  include_dynamic_group;
+// } args_st_sim_params;
 
 typedef struct args_st_sim_rays {
 	uint_fast64_t raycount;
 	uint_fast64_t maxcount;
 } args_st_sim_rays;
 
-typedef struct args_st_sim_power_tower {
-	bool is_power_tower;
-} args_st_sim_power_tower;
+// typedef struct args_st_sim_power_tower {
+// 	bool is_power_tower;
+// } args_st_sim_power_tower;
 
 typedef struct args_st_sim_errors {
 	bool include_sun_shape;
@@ -1016,9 +1016,9 @@ typedef union st_api_call_payload {
 	args_st_read_input_json_file read_input_json_file_args;
 	// functions for simulation data management directly
 	args_st_set_simulation_parameters set_simulation_parameters_args;
-	args_st_sim_params 	  			  sim_params_args;
+	// args_st_sim_params 	  			  sim_params_args;
 	args_st_sim_rays 	  			  sim_rays_args;
-	args_st_sim_power_tower  		  sim_power_tower_args;
+	// args_st_sim_power_tower  		  sim_power_tower_args;
 	args_st_sim_errors 	  			  sim_errors_args;
 	args_st_sim_location  			  sim_location_args;
 	args_st_sim_tolerance 			  sim_tolerance_args;

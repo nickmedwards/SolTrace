@@ -23,27 +23,27 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_simulation_parameters",
 
     data->set_include_sun_shape_errors(params->include_sun_shape_errors);
     data->set_include_optical_errors(params->include_optical_errors);
-    data->set_as_power_tower(params->as_power_tower);
+    // data->set_as_power_tower(params->as_power_tower);
 
     return st_return_code::SUCCESS;
 });
 }
 
-STAPI_V2 st_return_t st_sim_params(st_context_v2_t pcxt,
-								   uint_fast64_t   raycount,
-								   uint_fast64_t   maxcount,
-								   bool 		   include_dynamic_group) noexcept
-{
-return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_params", [&]() -> st_return_t {
-	CONTEXT(pcxt);
-    DATA(cxt);
+// STAPI_V2 st_return_t st_sim_params(st_context_v2_t pcxt,
+// 								   uint_fast64_t   raycount,
+// 								   uint_fast64_t   maxcount,
+// 								   bool 		   include_dynamic_group) noexcept
+// {
+// return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_params", [&]() -> st_return_t {
+// 	CONTEXT(pcxt);
+//     DATA(cxt);
     
-    data->set_number_of_rays(raycount);
-    data->set_max_rays_traced(maxcount);
-    data->set_as_power_tower(include_dynamic_group);
-    return st_return_code::SUCCESS;
-});
-}
+//     data->set_number_of_rays(raycount);
+//     data->set_max_rays_traced(maxcount);
+//     data->set_as_power_tower(include_dynamic_group);
+//     return st_return_code::SUCCESS;
+// });
+// }
 
 STAPI_V2 st_return_t st_sim_rays(st_context_v2_t pcxt,
 								 uint_fast64_t   raycount,
@@ -59,17 +59,17 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_rays", [&]() -> st_retu
 });
 }
 
-STAPI_V2 st_return_t st_sim_power_tower(st_context_v2_t pcxt,
-								        bool 		    is_power_tower) noexcept
-{
-return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_power_tower", [&]() -> st_return_t {
-	CONTEXT(pcxt);
-    DATA(cxt);
+// STAPI_V2 st_return_t st_sim_power_tower(st_context_v2_t pcxt,
+// 								        bool 		    is_power_tower) noexcept
+// {
+// return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_power_tower", [&]() -> st_return_t {
+// 	CONTEXT(pcxt);
+//     DATA(cxt);
 
-    data->set_as_power_tower(is_power_tower);
-    return st_return_code::SUCCESS;
-});
-}
+//     data->set_as_power_tower(is_power_tower);
+//     return st_return_code::SUCCESS;
+// });
+// }
 
 STAPI_V2 st_return_t st_sim_errors(st_context_v2_t pcxt,
 								   bool			   include_sun_shape,
@@ -102,17 +102,21 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_location", [&]() -> st_
 
 STAPI_V2 st_return_t st_sim_tolerance(st_context_v2_t pcxt, double tolerance) noexcept
 {
+    // a reserved convergence target with 0 meaning off
+    // this value is currently not used by a runner, but is reserved for future use
+    // NOTE: this tolerance is not to be confused with the tolerance used in NewtonCalculator::intersect
+    //       this value is named tolerance to be consistant with the naming in SimulationParameters
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_tolerance", [&]() -> st_return_t {
     CONTEXT(pcxt);
     DATA(cxt);
 
     data->set_tolerance(tolerance);
 
-    return st_return_code::SUCCESS;
+    return tolerance > 0 ? st_return_code::WARNING_ARGUMENT_IGNORED_BY_RUNNER : st_return_code::SUCCESS;
 });
 }
 
-STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, double seed) noexcept
+STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, uint_fast64_t seed) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_seed", [&]() -> st_return_t {
     CONTEXT(pcxt);
@@ -142,7 +146,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_simulation_parameters",
 
     params->include_sun_shape_errors = data->get_include_sun_shape_errors();
     params->include_optical_errors = data->get_include_optical_errors();
-    params->as_power_tower = data->get_as_power_tower();
+    // params->as_power_tower = data->get_as_power_tower();
 
     return st_return_code::SUCCESS;
 });
