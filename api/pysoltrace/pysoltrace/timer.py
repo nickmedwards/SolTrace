@@ -96,7 +96,7 @@ class timer():
             formatted_lines.append(''.join(report_line))
 
         # add total row and footer
-        report_str = f'{right_float(self.history['total'] / 60, max_sum_len)} [m]' if self.history['total'] > 60 else f'{right_float(self.history['total'], max_sum_len, self.precision)} [s]'
+        report_str = f'{right_float(self.history["total"] / 60, max_sum_len)} [m]' if self.history["total"] > 60 else f'{right_float(self.history["total"], max_sum_len, self.precision)} [s]'
         formatted_lines.append(f"  {'total':<{max_key_len}}  {report_str}")
         formatted_lines.append(formatted_lines[1])
         

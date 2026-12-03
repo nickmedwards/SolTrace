@@ -158,8 +158,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_element", [&]() -> st_r
 
     data->add_element(el);
     
-    *element_id = el->get_id();
     
+    if (!SolTrace::Data::Element::is_success(el->get_id()))
+        return st_return_code::DATA_INSERTION_FAILURE;
+    
+    *element_id = el->get_id();
+
     // to maintain grouping, changing groups goes thru SimulationData, so set group after adding the element
     if (args->group < -1) code = st_return_code::WARNING_GROUP_IGNORED;
     else                  data->set_element_group(*element_id, args->group);

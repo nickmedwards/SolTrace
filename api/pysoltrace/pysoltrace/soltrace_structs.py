@@ -14,7 +14,7 @@ def make_c_uint64(vals: list[int]) -> ctypes.Array:
     assert isinstance(vals, list), f'Expected a list, got {type(vals)}'
     return (ctypes.c_uint64 * len(vals))(*vals)
 
-ensure_bytes = lambda bytes_or_str: bytes(bytes_or_str) if not isinstance(bytes_or_str, bytes) else bytes_or_str
+ensure_bytes = lambda bytes_or_str: bytes_or_str.encode() if not isinstance(bytes_or_str, bytes) else bytes_or_str
 """ensure that a struct value that could be str is converted to bytes"""
 
 # reexport structs in constants so it can be used in type hinting
