@@ -5,7 +5,6 @@ from __future__ import annotations
 import ctypes, re, sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Tuple, Set
 from functools import reduce
 
 current_dir = Path().absolute()
@@ -13,12 +12,28 @@ stapi_v2_h  = current_dir / 'stapi_v2.h'
 
 _TAB = ' ' * 4
 
+#########################################################
+# defing regexes for parsing the stapi_v2.h header file #
+# that is, these regexes define what gets glued between #
+# stapi_v2.h and glue.py                                #
+#########################################################
+
+# for c comments, both /* */ and //, including multi-line comments
 _COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 
-_RE_STAPI_V2_FUNC = re.compile(r'STAPI_V2 st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_]*)\) noexcept;')
+# for st_* functions
+_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2 st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_]*)\) noexcept;')
 
+# for typedefs, but not enums
 _TYPEDEF_RE = re.compile(r"typedef\s+(?!(enum)\b)(?P<type>[\w_*]+?) (?P<name>[^;{}()\[\]]+?)\s*;")
 
+# for function pointers, but not function declarations
+_FUNCPTR_RE = re.compile(
+    r"typedef\s+(?P<ret>[A-Za-z_][\w\s]*?\**)\s*\(\s*\*\s*(?P<name>[A-Za-z_]\w*)\s*\)"
+    r"\s*\(\s*(?P<args>[^)]*)\)\s*;",
+)
+
+# for enums, but not plain typedefs (aliasing)
 _ENUM_RE = re.compile(
     r"(?:typedef\s+)?enum\s*(?:class\s+)?\s*(?:(?P<tag>[A-Za-z_]\w*)\s*)?"
     r"(?::\s*(?P<underlying>[A-Za-z_][\w\s]*?)\s*)?"
@@ -26,19 +41,23 @@ _ENUM_RE = re.compile(
     re.DOTALL,
 )
 
+# for struct and union headers, but not their bodies
+# see definition and use of _find_matching_brace(), _NAME_SEMI_RE, 
+# and clean_struct_body() for how the rest of the body is handled 
 _STRUCT_HEADER_RE = re.compile(
     r"typedef\s+(?P<kind>struct|union)\s*(?:(?P<tag>[A-Za-z_]\w*)\s*)?\{"
 )
 
+# for array definitions
 _ARRAY_LENGTH_RE = re.compile(r"^(?P<name>[A-Za-z_]+)\s*\[\s*(?P<length>[0-9]+)\s*\]$")
+# for struct and union names, but not their bodies
 _NAME_SEMI_RE = re.compile(r"\s*(?P<name>[A-Za-z_]\w*)\s*;")
 
-# ---------------------------------------------------------------------------
-# ctypes type resolution
-# ---------------------------------------------------------------------------
+#########################################
+# mapping c types to ctypes equivalents #
+#########################################
 
-# _BASE_CTYPES: Dict[str, Optional[type]] = {
-_BASE_CTYPES: Dict[str, str] = {
+_BASE_CTYPES: dict[str, str] = {
     "void":               'None',
     "void*":              'ctypes.c_void_p',
     "void *":             'ctypes.c_void_p',
@@ -97,7 +116,7 @@ _BASE_CTYPES: Dict[str, str] = {
     "wchar_t":            'ctypes.c_wchar',
 }
 
-def _find_matching_brace(text: str, open_idx: int) -> Optional[int]:
+def _find_matching_brace(text: str, open_idx: int) -> int | None:
     """Given the index of an opening '{' in text, return the index of its
     matching closing '}' by simple depth counting. Returns None if
     unterminated. (Doesn't account for braces inside string/char literals
@@ -113,10 +132,49 @@ def _find_matching_brace(text: str, open_idx: int) -> Optional[int]:
                 return i
     return None
 
+####################################################################
+# large strings for defining large chunks of stapi_v2.h or glue.py #
+####################################################################
+
+STAPI_V2_H_FOOTER = """/* Every argument layout passed through the generic arrays is one of
+ * these: a tag telling us which payload is active, plus the payload
+ * itself. This is what a void* in the "arguments" array actually
+ * points to. */
+typedef struct st_api_call_args {
+	st_api_call_payload payload;
+    st_api_call 		type;
+} st_api_call_args;
+
+/* ------------------------------------------------------------------ */
+/* The function containing the loop for batching stapi_v2 calls.      */
+/*                                                                    */
+/* functions : array of function pointers (stored generically)        */
+/* arguments : array of void* pointers, each actually pointing at a   */
+/*             st_api_call_args struct                                */
+/* count     : number of calls to make                                */
+/*                                                                    */
+/* For each call, the void* function pointer and void* argument       */
+/* pointer are cast back to their real, concrete types inside the 	  */
+/* loop, based on the st_api_call tag carried in st_api_call_args.    */
+/* Error codes break the loop, and warning codes are ignored.         */
+/* ------------------------------------------------------------------ */
+STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
+							  void 			   **arguments, // TODO: don't need to cast as void because all are st_api_call_args
+							  st_uint_t  	   count,
+                              st_uint_t		   *fail_iteration,
+                              bool 			   verbose);
+
+#ifdef __cplusplus
+} /* extern "C" */
+#endif
+
+#endif
+"""
+
 GLUE_PY_HEADER = """# ***THIS FILE IS GENERATED ON CMAKE BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
 # To modify, see the generation script glue_factory.py.
 
-import ctypes
+import ctypes, os, pathlib, sys
 from enum import IntEnum
 
 class _has_defaults(ctypes.Structure):
@@ -137,13 +195,28 @@ class _value_mixin:
 
 """
 
-################################################################################
-# functions for making structs that map to argument list of stapi_v2 functions #
-################################################################################
+DLL_FUNCTIONS_SETUP = """###################################################################################################
+# the following two functions are used to setup the ctypes function pointers for the SolTrace API #
+###################################################################################################
 
-# def clean_stapi_v2_args(args_match: str):
-#     cleaned_args = re.sub(r'\s+', ' ', args_match).split(',')
-#     return [tuple(type_name.split(maxsplit = 1)) for type_name in cleaned_args]
+def __get_dll(path: str = '') -> ctypes.CDLL:
+    if not os.path.exists(path):
+        raise FileNotFoundError(f'Could not find DLL at {path}')
+
+    if sys.platform == "win32":
+        if isinstance(path, pathlib.Path):
+            path = str(path.resolve())
+        os.add_dll_directory(path.rsplit(os.sep, maxsplit=1)[0])
+        return ctypes.WinDLL(path, winmode=0)
+    else: return ctypes.CDLL(path)
+
+def setup_dll(path: str = ''):
+    pdll = __get_dll(path)
+"""
+
+##################################################################################
+# functions for making c structs that map to argument list of stapi_v2 functions #
+##################################################################################
 
 def make_args_struct(func_name: str, args: list[tuple[str, str]]):
     # ignore context pointer bc implied 
@@ -169,11 +242,9 @@ def make_args_struct(func_name: str, args: list[tuple[str, str]]):
 
     return rt_str
 
-####################################################
-# functions for making ctypes mirrors of c structs #
-####################################################
-
-
+######################################################
+# dataclasses for making ctypes mirrors of c structs #
+######################################################
 
 @dataclass
 class type_def:
@@ -185,9 +256,17 @@ class type_def:
     default:  str  = ''    # does this thing have a default value
 
 @dataclass
+class funcptr_def:
+    name:     str                   # name of this function pointer
+    c_def:    list[tuple[str, str]] # what type this is defined as in header
+    py_def:   str  = ''             # info required for making python mirror
+    resolved: bool = False          # is there all the information needed to generate glue
+    start:    int  = -1             # where did this start in the header
+
+@dataclass
 class enum_def:
     name:     str                           # name of this type
-    c_def:    str                           # what type this is defined as in header
+    c_def:    str                           # how this is defined as in header
     py_type:  str                           # info required for making python mirror
     members:  list[tuple[str, int]] = \
         field(default_factory = lambda: []) # info required for making python mirror
@@ -197,9 +276,18 @@ class enum_def:
 @dataclass
 class struct_def:
     name:     str                           # name of this struct
-    c_def:    list[tuple[str, str]]         # what type this is defined as in header
+    c_def:    list[tuple[str, str]]         # how this is defined as in header
     py_def:   list[type_def] = \
         field(default_factory = lambda: []) # members of this struct, info required for making python mirror
+    resolved: bool           = False        # is there all the information needed to generate glue
+    start:    int            = -1           # where did this start in the header
+
+@dataclass
+class func_def:
+    name:     str                           # name of this function
+    c_def:    list[tuple[str, str]]         # how this is defined as in header
+    py_def:   list[type_def] = \
+        field(default_factory = lambda: []) # arguments of this function, info required for making python mirror
     resolved: bool           = False        # is there all the information needed to generate glue
     start:    int            = -1           # where did this start in the header
 
@@ -210,14 +298,17 @@ def wrap_in_POINTERs(_type, count):
 @dataclass
 class context:
     typedefs: dict[str, type_def] = field(default_factory = lambda: {})
+    funcptrs: dict[str, funcptr_def] = field(default_factory = lambda: {})
     enums:    dict[str, enum_def] = field(default_factory = lambda: {})
     structs:  dict[str, struct_def] = field(default_factory = lambda: {})
-    extras: Dict[str, str] = field(default_factory = lambda: {})
-    unresolved: Set[tuple[str, str]] = field(default_factory = lambda: set())
+    funcs:    dict[str, func_def] = field(default_factory = lambda: {})
+    extras:   dict[str, str] = field(default_factory = lambda: {})
 
     def _resolve_type(self, _type: str) -> bool:
         if   _type in _BASE_CTYPES:  return _BASE_CTYPES[_type]
         elif _type in self.typedefs: return self.typedefs[_type]
+        elif _type in self.funcptrs: return self.funcptrs[_type]
+        elif _type in self.enums:    return self.enums[_type]
         elif _type in self.structs:  return self.structs[_type]
         elif _type in self.extras:   return self.extras[_type]
         return False
@@ -251,6 +342,13 @@ class context:
 # clean strings to something useful #
 #####################################
 
+def clean_funcptr_body(funcptr_body: str) -> list[tuple[str, str]]:
+    # drop qualifiers
+    unqualified = re.sub(r"\b(const|volatile)\b", "", funcptr_body)
+    # pad pointer declarations
+    padded = re.sub(r"\*", " * ", unqualified)
+    return [tuple(arg.strip().rsplit(maxsplit = 1)) for arg in re.split(r'\s*,\s*', padded) if len(arg.strip()) > 0]
+
 def clean_enum_body(enum_body: str) -> list[tuple[str, str]]:
     members = enum_body.split(',')
     enum = 0
@@ -283,7 +381,7 @@ def clean_stapi_v2_args(args_match: str):
     # pad pointer declarations
     padded = re.sub(r"\*", " * ", collapsed)
     cleaned = re.sub(r"\s+", " ", padded).split(',')
-    return [tuple(type_name.rsplit(maxsplit = 1)) for type_name in cleaned]
+    return [tuple(type_name.strip().rsplit(maxsplit = 1)) for type_name in cleaned]
 
 #########################################################
 # decide what to do with each kind of thing being glued #
@@ -299,21 +397,9 @@ def track_typedef(_type: str, _name: str, start: int, _cxt: context):
         else: raise NotImplementedError
     else: _cxt.typedefs[_name] = type_def(_name, _type, '', False, start)
 
-def track_enum(_type: str,
-               _name: str,
-               start: int,
-               members: list[tuple[str, int]],
-               _cxt: context):
-    existing = _cxt._resolve_type(_type)
-    if existing:
-        if isinstance(existing, str): 
-            _cxt.enums[_name] = enum_def(_name, _type, existing, members, True, start)
-        elif isinstance(existing, type_def):
-            _cxt.enums[_name] = enum_def(_name, _type, existing.py_def, members, True, start)
-        else: raise NotImplementedError
-    else: _cxt.enums[_name] = enum_def(_name, _type, 'ctypes.c_uint32', members, True, start)
+def track_listed_member(_type: str, _name: str, _cxt: context):
+    """track something that was listed in the definition of a struct or function, and return a type_def for it"""
 
-def track_struct_member(_type: str, _name: str, _cxt: context):
     default = ''
     if _name.count('='):
         _name, default = re.split(r'\s*=\s*', _name)
@@ -334,13 +420,46 @@ def track_struct_member(_type: str, _name: str, _cxt: context):
     resolved = True
     if isinstance(_cxt_type, str):
         py_def = _cxt_type
-    elif isinstance(_cxt_type, type_def):
+    elif isinstance(_cxt_type, (type_def, funcptr_def)):
         py_def = _cxt_type.py_def
+    elif isinstance(_cxt_type, enum_def):
+        py_def = _cxt_type.name
     elif _cxt_type == False:
         resolved = False
     else: raise NotImplementedError
 
     return type_def(_name, _type, py_def + array, resolved, -1, default)
+
+def track_funcptr(_func_name: str, _args: list[tuple[str, str]], ret: str, start: int, _cxt: context):
+    args_def = [track_listed_member(_type, _name, _cxt) for _type, _name in _args]
+    ret_def = track_listed_member(ret, 'return', _cxt)
+    _num_unresolved = reduce(lambda accum, n: accum + int(not n.resolved), args_def, 0)
+
+    py_def = ''
+    if not bool(_num_unresolved) and ret_def.resolved:
+        py_def = 'ctypes.CFUNCTYPE(' \
+                 + ret_def.py_def + ', ' \
+                 + ', '.join([a.py_def for a in args_def]) + ')'
+    
+    _cxt.funcptrs[_func_name] = funcptr_def(_func_name,
+                                            _args,
+                                            py_def,
+                                            not bool(_num_unresolved) and ret_def.resolved,
+                                            start)
+
+def track_enum(_type: str,
+               _name: str,
+               start: int,
+               members: list[tuple[str, int]],
+               _cxt: context):
+    existing = _cxt._resolve_type(_type)
+    if existing:
+        if isinstance(existing, str): 
+            _cxt.enums[_name] = enum_def(_name, _type, existing, members, True, start)
+        elif isinstance(existing, type_def):
+            _cxt.enums[_name] = enum_def(_name, _type, existing.py_def, members, True, start)
+        else: raise NotImplementedError
+    else: _cxt.enums[_name] = enum_def(_name, _type, 'ctypes.c_uint32', members, True, start)
 
 def track_struct(name: str, body: list[tuple[str, str]], start: int, _cxt: context):
     members = []
@@ -353,12 +472,17 @@ def track_struct(name: str, body: list[tuple[str, str]], start: int, _cxt: conte
             # drop trailing comma in others list 
             _names = [*[o[:-1] for o in others], _name]
             for _n in _names:
-                members.append(track_struct_member(_type, _n, _cxt))
+                members.append(track_listed_member(_type, _n, _cxt))
         else:
-            members.append(track_struct_member(_type, _name, _cxt))
+            members.append(track_listed_member(_type, _name, _cxt))
 
     _num_unresolved = reduce(lambda accum, n: accum + int(not n.resolved), members, 0)
     _cxt.structs[name] = struct_def(name, body, members, not bool(_num_unresolved), start)
+
+def track_func(func_name: str, _args: list[tuple[str, str]], start: int, _cxt: context):
+    py_def = [track_listed_member(_type, _name, _cxt) for _type, _name in _args]
+    _num_unresolved = reduce(lambda accum, n: accum + int(not n.resolved), py_def, 0)
+    _cxt.funcs[func_name] = func_def(func_name, _args, py_def, not bool(_num_unresolved), start)
 
 ################################
 # what does the glue look like #
@@ -389,27 +513,24 @@ def glue_struct(s: struct_def) -> str:
     if has_defaults:
         default_members = [m for m in s.py_def if len(m.default)]
         defaults = '\n' + glue_class_list_of_tuples('_field_defaults_', default_members, True)
-        # print(default_members)
-        # defaults = f'\n{_TAB}_field_defaults_ = [\n'
-        # longest_default = max(*[len(m.name) + 4 for m in default_members]) \
-        #                   if len(default_members) > 1 else \
-        #                   0
-        
-    # print(has_defaults)
 
     rt = f'class {s.name}({"_has_defaults" if has_defaults else "ctypes.Structure"}, _value_mixin):\n'
     rt += glue_class_list_of_tuples('_fields_', s.py_def)
-    rt += f'{defaults}'
-    # rt += f'\n{_TAB}_fields_ = [\n'
+    rt += defaults
 
-    # longest = max(*[len(m.name) + 4 for m in s.py_def]) if len(s.py_def) > 1 else 0
-    
-    # for m in s.py_def:
-    #     _f = f'("{m.name}",'
-    #     rt += f'{_TAB * 2}{_f:<{longest}} {m.py_def}),\n'
-    
-    # rt += f'{_TAB}]\n'
     return rt + '\n'
+
+def glue_func(f: func_def) -> str:
+    rt = f'{_TAB}pdll.{f.name}.restype  = st_return_t\n'
+    _argstypes = f'{_TAB}pdll.{f.name}.argtypes = ['
+    buf_len = len(_argstypes)
+    rt += _argstypes
+    rt += f',\n{buf_len * " "}'.join([a.py_def for a in f.py_def]) + ']\n\n'
+    return rt
+
+###########################
+# start of script process #
+###########################
 
 if __name__ == '__main__':
     if not stapi_v2_h.exists(): sys.exit(1)
@@ -426,11 +547,20 @@ if __name__ == '__main__':
                           match.group('name'),
                           match.start(),
                           cxt)
+    # print('\n\n\ntypedefs')
+    # for _types in cxt.typedefs:
+    #     print(glue_typedef(cxt.typedefs[_types]))
 
-    print('\n\n\ntypedefs')
-    for _types in cxt.typedefs:
-        print(glue_typedef(cxt.typedefs[_types]))
-        # print(_types, '\n', cxt.typedefs[_types])
+    for match in _FUNCPTR_RE.finditer(stapi_v2_h_str):
+        clean_args = clean_funcptr_body(match.group('args'))
+        track_funcptr(match.group('name'),
+                      clean_args,
+                      match.group('ret'),
+                      match.start(),
+                      cxt)
+    # print('\n\n\nfuncptrs')
+    # for _types in cxt.funcptrs:
+    #     print(cxt.funcptrs[_types])
     
     for match in _ENUM_RE.finditer(stapi_v2_h_str):
         # TODO: remove this gaurd once generation bounds are implemented
@@ -441,10 +571,10 @@ if __name__ == '__main__':
                        clean_enum_body(match.group('body')),
                        cxt)
 
-    print('\n\n\nenums')
-    for _types in cxt.enums:
-        print(glue_enum(cxt.enums[_types]))
-        # print(_types, '\n', cxt.enums[_types])
+    # print('\n\n\nenums')
+    # for _types in cxt.enums:
+    #     print(_types, cxt.enums[_types].resolved)
+    #     print(glue_enum(cxt.enums[_types]))
     
     for match in _STRUCT_HEADER_RE.finditer(stapi_v2_h_str):
         ender = _find_matching_brace(stapi_v2_h_str, match.end() - 1)
@@ -457,31 +587,35 @@ if __name__ == '__main__':
                          match.start(),
                          cxt)
     
-    print('\n\n\nstructs')
-    for _types in cxt.structs:
-        if cxt.structs[_types].resolved:
-            print(glue_struct(cxt.structs[_types]))
-        else:
-            print('\n', _types, '\n', cxt.structs[_types].resolved)
-            for m in cxt.structs[_types].py_def: print(m)
+    # print('\n\n\nstructs')
+    # for _types in cxt.structs:
+    #     if cxt.structs[_types].resolved:
+    #         print(glue_struct(cxt.structs[_types]))
+    #     else:
+    #         print('\n', _types, '\n', cxt.structs[_types].resolved)
+    #         for m in cxt.structs[_types].py_def: print(m)
 
     
-    # for match in _RE_STAPI_V2_FUNC.finditer(stapi_v2_h_str):
-    #     # print('\n', match.group('func'))
-    #     clean_args = clean_stapi_v2_args(match.group('args'))
-    #     # print(clean_args)
-    #     print('\n', make_args_struct(match.group('func'), clean_args))
+    for match in _STAPI_V2_FUNC_RE.finditer(stapi_v2_h_str):
+        # print('\n', match.group('func'))
+        clean_args = clean_stapi_v2_args(match.group('args'))
+        # print(clean_args)
+        track_func(match.group('func'), clean_args, match.start(), cxt)
+        # print('\n', make_args_struct(match.group('func'), clean_args))
+    
     # print('\n\n\nstapi funcs')
+    # for _func in cxt.funcs:
+    #     if not cxt.funcs[_func].resolved: 
+    #         print(_func)
+    #         for _def in cxt.funcs[_func].py_def: print(_def)
 
-
-    print('\n\n\nextras')
-    for _types in cxt.extras: print(_types, '\n', cxt.extras[_types])
+    # print('\n\n\nextras')
+    # for _types in cxt.extras: print(_types, '\n', cxt.extras[_types])
 
     _to_list = lambda _dict: [v for v in _dict.values()]
     _all = sorted([*_to_list(cxt.typedefs),
                    *_to_list(cxt.enums),
-                   *_to_list(cxt.structs),
-                   *_to_list(cxt.extras)], 
+                   *_to_list(cxt.structs)], 
                   key = lambda item: item.start)
 
     glue_f = open(current_dir / 'glue.py', mode='w')
@@ -495,13 +629,21 @@ if __name__ == '__main__':
             elif isinstance(_, struct_def):
                 glue_f.write(glue_struct(_))
         # print(_.start, _.name, _.resolved)
+
+    glue_f.write(DLL_FUNCTIONS_SETUP)
+
+    _sorted_funcs = sorted([*_to_list(cxt.funcs)], key = lambda item: item.start)
+    for _ in _sorted_funcs:
+        if _.resolved:
+            glue_f.write(glue_func(_))
+
     glue_f.close()
 
 """
 
 
 
-    # for match in _RE_STAPI_V2_FUNC.finditer(stapi_v2_h_str):
+    # for match in _STAPI_V2_FUNC_RE.finditer(stapi_v2_h_str):
     #     # print('\n', match.group('func'))
     #     clean_args = clean_stapi_v2_args(match.group('args'))
     #     # print(clean_args)
