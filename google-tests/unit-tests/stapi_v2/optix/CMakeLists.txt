@@ -39,14 +39,14 @@ set(STAPI_V2_OPTIX_DLL_SRC
 	../../../../api/results.cpp
 	../../../../api/runner.cpp
 	../../../../api/sun.cpp
+    ../../../../api/exception_guard.hpp
+    ../../../../api/utils.hpp
+    ../../../../coretrace/simulation_runner/simulation_runner.hpp
 )
 
 # Add header files for IDE visibility
 set(STAPI_V2_OPTIX_HEADERS
     ../../../../api/stapi_v2.h
-    ../../../../api/exception_guard.hpp
-    ../../../../api/utils.hpp
-    ../../../../coretrace/simulation_runner/simulation_runner.hpp
 )
 
 # Group header files for IDEs
