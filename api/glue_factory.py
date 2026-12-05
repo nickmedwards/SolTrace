@@ -152,7 +152,8 @@ STAPI_V2_H_BOUNDS_COMMENT = """
 // Batch caller work //
 ///////////////////////
 
-// enum defining all calls available to batch together"""
+// enum defining all calls available to batch together
+"""
 
 STAPI_V2_H_FOOTER = """/* Every argument layout passed through the generic arrays is one of
  * these: a tag telling us which payload is active, plus the payload
