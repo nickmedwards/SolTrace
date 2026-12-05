@@ -579,7 +579,8 @@ free simualtion information   -> int st_free_context_v2(st_context_v2_t pcxt):
 // Batch caller work //
 ///////////////////////
 
-// enum defining all calls available to batch togethertypedef struct args_st_read_input_json {
+// enum defining all calls available to batch together
+typedef struct args_st_read_input_json {
     const char *json;
 } args_st_read_input_json;
 
