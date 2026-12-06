@@ -14,7 +14,7 @@ from pysoltrace.chedder import dot_h, found_in # pyright: ignore[reportMissingIm
 
 # no outside of pysoltrace dependencies
 from pysoltrace.point import Point
-from pysoltrace import soltrace_json
+from pysoltrace import soltrace_json, glue, glue_batch
 # depend on other pysoltrace modules
 from pysoltrace import math_utils # Point
 from pysoltrace import soltrace_constants # dot_h
@@ -27,6 +27,8 @@ from pysoltrace import cst_templates as cst # PySolTrace
 
 __all__ = [
     'dot_h',
+    'glue',
+    'glue_batch',
     'found_in',
     'math_utils',
     'Point',

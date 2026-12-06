@@ -330,6 +330,3 @@ google-tests/*.csv
 
 **/.venv
 **/*.whl
-# ignoring generated glue/batch files
-**/api/**/glue.py
-**/api/batch.*

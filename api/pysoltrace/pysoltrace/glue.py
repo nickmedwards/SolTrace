@@ -4,7 +4,7 @@
 import ctypes, os, pathlib, sys
 from enum import IntEnum
 
-class _has_defaults(ctypes.Structure):
+class has_defaults(ctypes.Structure):
     def __init__(self, *args, **kwargs):
         if len(self._field_defaults_):
             covered = set([f[0] for f in self._fields_[: len(args)]]) | set(kwargs.keys())
@@ -12,13 +12,17 @@ class _has_defaults(ctypes.Structure):
                 if fname not in covered: kwargs[fname] = value
         ctypes.Structure.__init__(self, *args, **kwargs)
 
-class _value_mixin:
+class value_mixin:
     @property
     def value(self):
         return { field[0]: _f.value 
                            if hasattr(_f := getattr(self, field[0]), 'value') else 
                            _f 
                  for field in self._fields_ }
+
+#################################################################
+# the following definitions and classes are based on stapi_v2.h #
+#################################################################
 
 st_uint_t = ctypes.c_uint32
 
@@ -77,7 +81,7 @@ class st_runner_statistics(IntEnum):
 
 st_context_v2_t = ctypes.c_void_p
 
-class args_simulation_parameters(ctypes.Structure, _value_mixin):
+class args_simulation_parameters(ctypes.Structure, value_mixin):
     _fields_ = [
         ("number_of_rays",           ctypes.c_uint64),
         ("max_number_of_rays",       ctypes.c_uint64),
@@ -89,7 +93,7 @@ class args_simulation_parameters(ctypes.Structure, _value_mixin):
         ("include_optical_errors",   ctypes.c_bool),
     ]
 
-class args_optical_properties_face(ctypes.Structure, _value_mixin):
+class args_optical_properties_face(ctypes.Structure, value_mixin):
     _fields_ = [
         ("transmissivity",          ctypes.c_double),
         ("reflectivity",            ctypes.c_double),
@@ -98,7 +102,7 @@ class args_optical_properties_face(ctypes.Structure, _value_mixin):
         ("error_distribution_type", ctypes.c_char),
     ]
 
-class args_optical_properties_set(ctypes.Structure, _value_mixin):
+class args_optical_properties_set(ctypes.Structure, value_mixin):
     _fields_ = [
         ("name",                   ctypes.c_char_p),
         ("refraction_index_front", ctypes.c_double),
@@ -106,7 +110,7 @@ class args_optical_properties_set(ctypes.Structure, _value_mixin):
         ("type",                   ctypes.c_uint32),
     ]
 
-class args_element(_has_defaults, _value_mixin):
+class args_element(has_defaults, value_mixin):
     _fields_ = [
         ("x",            ctypes.c_double),
         ("y",            ctypes.c_double),
@@ -124,7 +128,7 @@ class args_element(_has_defaults, _value_mixin):
         ("group", -1),
     ]
 
-class args_geometry(ctypes.Structure, _value_mixin):
+class args_geometry(ctypes.Structure, value_mixin):
     _fields_ = [
         ("a_params", ctypes.c_double * 8),
         ("s_params", ctypes.c_double * 8),
@@ -132,7 +136,7 @@ class args_geometry(ctypes.Structure, _value_mixin):
         ("surf",     ctypes.c_char),
     ]
 
-class args_sun(ctypes.Structure, _value_mixin):
+class args_sun(ctypes.Structure, value_mixin):
     _fields_ = [
         ("npoints",             ctypes.c_uint32),
         ("x",                   ctypes.c_double),
@@ -142,7 +146,7 @@ class args_sun(ctypes.Structure, _value_mixin):
         ("shape",               ctypes.c_char),
     ]
 
-class args_sun_location(_has_defaults, _value_mixin):
+class args_sun_location(has_defaults, value_mixin):
     _fields_ = [
         ("latitude",  ctypes.c_double),
         ("longitude", ctypes.c_double),
@@ -154,7 +158,7 @@ class args_sun_location(_has_defaults, _value_mixin):
         ("altitude", 0.0),
     ]
 
-class args_sun_datetime(_has_defaults, _value_mixin):
+class args_sun_datetime(has_defaults, value_mixin):
     _fields_ = [
         ("year",   ctypes.c_int),
         ("month",  ctypes.c_int),
@@ -170,14 +174,14 @@ class args_sun_datetime(_has_defaults, _value_mixin):
         ("second", 0),
     ]
 
-class args_runner_configuration(ctypes.Structure, _value_mixin):
+class args_runner_configuration(ctypes.Structure, value_mixin):
     _fields_ = [
         ("num_threads",    ctypes.c_uint64),
         ("max_depth",      ctypes.c_uint64),
         ("as_power_tower", ctypes.c_bool),
     ]
 
-class args_results_data(ctypes.Structure, _value_mixin):
+class args_results_data(ctypes.Structure, value_mixin):
     _fields_ = [
         ("loc_x",       ctypes.POINTER(ctypes.c_double)),
         ("loc_y",       ctypes.POINTER(ctypes.c_double)),
@@ -190,7 +194,7 @@ class args_results_data(ctypes.Structure, _value_mixin):
         ("ray_numbers", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
-class args_group_result(ctypes.Structure, _value_mixin):
+class args_group_result(ctypes.Structure, value_mixin):
     _fields_ = [
         ("absorb_previous_group",   ctypes.POINTER(ctypes.c_uint64)),
         ("reflect_previous_group",  ctypes.POINTER(ctypes.c_uint64)),
@@ -207,7 +211,7 @@ class args_group_result(ctypes.Structure, _value_mixin):
         ("group_id",                ctypes.c_int32),
     ]
 
-class empty_args(ctypes.Structure, _value_mixin):
+class empty_args(ctypes.Structure, value_mixin):
     _fields_ = [
         ("c_cpp_compatible", ctypes.c_char),
     ]
@@ -229,6 +233,7 @@ def __get_dll(path: str = '') -> ctypes.CDLL:
 
 def setup_dll(path: str = ''):
     pdll = __get_dll(path)
+    
     pdll.st_create_context.restype  = st_return_t
     pdll.st_create_context.argtypes = [ctypes.POINTER(st_context_v2_t),
                                        ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p)]
@@ -530,4 +535,11 @@ def setup_dll(path: str = ''):
     pdll.st_get_grouped_results_data.restype  = st_return_t
     pdll.st_get_grouped_results_data.argtypes = [ctypes.c_void_p,
                                                  ctypes.POINTER(args_group_result)]
+
+    pdll.st_batch.restype  = st_return_t
+    pdll.st_batch.argtypes = [ctypes.c_void_p,
+                              ctypes.POINTER(ctypes.POINTER(None)),
+                              ctypes.c_uint32,
+                              ctypes.POINTER(st_uint_t),
+                              ctypes.c_bool]
 

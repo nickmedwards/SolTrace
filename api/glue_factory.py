@@ -13,13 +13,14 @@ parser.add_argument('-nv', action='store_true')
 
 is_nv_glue = parser.parse_args().nv
 
-current_dir = Path().absolute()
-stapi_v2_h  = current_dir / 'stapi_v2.h'
-batch_h     = current_dir / 'batch.h'
-batch_cpp   = current_dir / 'batch.cpp'
-glue_py     = current_dir / 'nvsoltrace' / 'nvsoltrace' / 'glue.py' \
-              if is_nv_glue else \
-              current_dir / 'pysoltrace' / 'pysoltrace' / 'glue.py'
+current_dir   = Path().absolute()
+stapi_v2_h    = current_dir / 'stapi_v2.h'
+batch_h       = current_dir / 'batch.h'
+batch_cpp     = current_dir / 'batch.cpp'
+py_module     = 'nvsoltrace' if is_nv_glue else 'pysoltrace'
+py_dir        = current_dir / py_module / py_module
+glue_py       = py_dir / 'glue.py'
+glue_batch_py = py_dir / 'glue_batch.py'
 
 _TAB = ' ' * 4
 
@@ -188,7 +189,7 @@ typedef struct st_api_call_args {
 /* Error codes break the loop, and warning codes are ignored.         */
 /* ------------------------------------------------------------------ */
 STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
-							  void 			   **arguments, // TODO: don't need to cast as void because all are st_api_call_args
+							  void 			   **arguments,
 							  st_uint_t  	   count,
                               st_uint_t		   *fail_iteration,
                               bool 			   verbose) noexcept;
@@ -260,13 +261,13 @@ BATCH_CPP_FOOTER = """
 }
 """
 
-GLUE_PY_HEADER = """# ***THIS FILE IS GENERATED ON CMAKE BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
+GLUE_PY_HEADER = """# ***THIS FILE IS GENERATED ON BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
 # To modify, see the generation script glue_factory.py.
 
 import ctypes, os, pathlib, sys
 from enum import IntEnum
 
-class _has_defaults(ctypes.Structure):
+class has_defaults(ctypes.Structure):
     def __init__(self, *args, **kwargs):
         if len(self._field_defaults_):
             covered = set([f[0] for f in self._fields_[: len(args)]]) | set(kwargs.keys())
@@ -274,13 +275,17 @@ class _has_defaults(ctypes.Structure):
                 if fname not in covered: kwargs[fname] = value
         ctypes.Structure.__init__(self, *args, **kwargs)
 
-class _value_mixin:
+class value_mixin:
     @property
     def value(self):
         return { field[0]: _f.value 
                            if hasattr(_f := getattr(self, field[0]), 'value') else 
                            _f 
                  for field in self._fields_ }
+
+#################################################################
+# the following definitions and classes are based on stapi_v2.h #
+#################################################################
 
 """
 
@@ -301,6 +306,28 @@ def __get_dll(path: str = '') -> ctypes.CDLL:
 
 def setup_dll(path: str = ''):
     pdll = __get_dll(path)
+
+"""
+
+GLUE_BATCH_PY_HEADER = f"""# ***THIS FILE IS GENERATED ON BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
+# To modify, see the generation script glue_factory.py.
+
+import ctypes
+from enum import IntEnum
+from {py_module}.glue import *
+
+#########################################################################################
+# the following classes are based on the arguments to batchable functions in stapi_v2.h #
+#########################################################################################
+
+"""
+
+GLUE_BATCH_PY_FOOTER = f"""class st_api_call_args(ctypes.Structure):
+    _fields_ = [
+        ("payload", st_api_call_payload),
+        ("type",    st_api_call),
+    ]
+
 """
 
 ######################################################
@@ -353,6 +380,9 @@ class func_def:
     resolved: bool           = False        # is there all the information needed to generate glue
     start:    int            = -1           # where did this start in the header
 
+    @property
+    def enum_name(self): return 'CALL_' + self.name.upper()
+    
     @property
     def struct_name(self): return 'args_' + self.name
     
@@ -619,8 +649,8 @@ def glue_struct(s: struct_def) -> str:
     if has_defaults:
         default_members = [m for m in s.py_def if len(m.default)]
         defaults = '\n' + glue_class_list_of_tuples('_field_defaults_', default_members, True)
-
-    rt = f'class {s.name}({"_has_defaults" if has_defaults else "ctypes.Structure"}, _value_mixin):\n'
+    _name = s.struct_name if isinstance(s, func_def) else s.name
+    rt = f'class {_name}({"has_defaults" if has_defaults else "ctypes.Structure"}, value_mixin):\n'
     rt += glue_class_list_of_tuples('_fields_', s.py_def)
     rt += defaults
 
@@ -640,6 +670,7 @@ BATCH_BLACKLIST = [
     'st_reset_context',
     'st_free_context',
     'st_locate_context',
+    'st_batch'
 ]
 
 def should_batch_glue(f: func_def) -> bool:
@@ -648,8 +679,7 @@ def should_batch_glue(f: func_def) -> bool:
            f.py_def[0].c_def == 'st_context_v2_t'
 
 def glue_args_struct(func: func_def):
-    """only call this function on functions that use the context pointer"""
-    if func.name in BATCH_BLACKLIST: return ''
+    """only call this function on func_defs that pass should_batch_glue"""
 
     collapsed = re.sub(r"\s*=\s*", "=", func.c_glue)
     cleaned = re.sub(r"\s+", " ", collapsed).split(', ')[1:]
@@ -720,6 +750,12 @@ def glue_batch_switch(func: func_def) -> str:
     
     return rt
 
+def glue_batch_union(funcs: list[func_def]) -> str:
+    rt = f'class st_api_call_payload(ctypes.Union):\n'
+    rt += glue_class_list_of_tuples('_fields_', [type_def(f.union_name, '', f.struct_name) for f in funcs if should_batch_glue(f)])
+
+    return rt + '\n'
+
 ###########################
 # start of script process #
 ###########################
@@ -728,7 +764,7 @@ if __name__ == '__main__':
     if not stapi_v2_h.exists(): sys.exit(1)
 
     stapi_v2_h_raw = stapi_v2_h.read_bytes().decode("utf-8", errors="replace")
-    # remove comments from stapi_v2.h, but only above the bound
+    # remove comments from stapi_v2.h
     stapi_v2_h_str = _COMMENT_RE.sub(" ", stapi_v2_h_raw)
     
     cxt = context()
@@ -771,15 +807,22 @@ if __name__ == '__main__':
                    match.group('args'),
                    match.start(),
                    cxt)
-    
+
+    # add batch function
+    batch_match = _STAPI_V2_FUNC_RE.search(BATCH_H_FOOTER)
+    batch_clean_args = clean_stapi_v2_args(batch_match.group('args'))
+    track_func(batch_match.group('func'),
+               batch_clean_args,
+               batch_match.group('args'),
+               int(1e63),
+               cxt)
+
     _to_list = lambda _dict: [v for v in _dict.values()]
     _defined_things = sorted([*_to_list(cxt.typedefs),
                               *_to_list(cxt.enums),
                               *_to_list(cxt.structs)], 
                              key = lambda item: item.start)
     _sorted_funcs = sorted([*_to_list(cxt.funcs)], key = lambda item: item.start)
-
-    # TODO: need batch args structs into python, generating st_batch 
 
     ###################
     # writing batch.h #
@@ -817,6 +860,8 @@ if __name__ == '__main__':
 
     with open(glue_py, mode='w', encoding='utf-8', newline='\n') as glue_f:
         glue_f.write(GLUE_PY_HEADER)
+
+        # glue stuff from stapi_v2.h
         for _ in _defined_things:
             if _.resolved:
                 if isinstance(_, type_def):
@@ -826,6 +871,7 @@ if __name__ == '__main__':
                 elif isinstance(_, struct_def):
                     glue_f.write(glue_struct(_))
 
+        # glue function for dll setting up
         glue_f.write(DLL_FUNCTIONS_SETUP)
 
         for _ in _sorted_funcs:
@@ -833,6 +879,33 @@ if __name__ == '__main__':
                 glue_f.write(glue_func(_))
 
     print(f' [glue_factory.py] - Wrote {glue_py}')
+
+    with open(glue_batch_py, mode='w', encoding='utf-8', newline='\n') as glue_batch_f:
+        glue_batch_f.write(GLUE_BATCH_PY_HEADER)
+        
+        # glue structs for marshalling
+        for _f in _sorted_funcs:
+            if should_batch_glue(_f):
+                glue_batch_f.write(glue_struct(_f))
+
+        # glue enum for tagged union
+        i = 0
+        batch_enum_members = []
+        for _f in _sorted_funcs:
+            if should_batch_glue(_f):
+                batch_enum_members.append((_f.enum_name, i))
+                i += 1
+        batch_enum = enum_def('st_api_call', '', '',
+                              batch_enum_members)
+        glue_batch_f.write(glue_enum(batch_enum))
+
+        # glue union for tagged union
+        glue_batch_f.write(glue_batch_union(_sorted_funcs))
+
+        # has glue for tagged union
+        glue_batch_f.write(GLUE_BATCH_PY_FOOTER)
+
+    print(f' [glue_factory.py] - Wrote {glue_batch_py}')
     
     print(f' [glue_factory.py] - Success.')
     sys.exit(0)
