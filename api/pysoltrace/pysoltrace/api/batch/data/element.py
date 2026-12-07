@@ -1,23 +1,22 @@
 import ctypes
 
-from pysoltrace import dot_h, soltrace_structs as _STS
+from pysoltrace import glue_batch, soltrace_structs as _STS
 from pysoltrace.api.batch.utils import batcher, generate_api_call
 # from pysoltrace.api.utils import make_c_double_8
 
 # short names
-_NE = dot_h.st_api_call.CALL_ST_NUM_ELEMENTS
-_AE = dot_h.st_api_call.CALL_ST_ADD_ELEMENT
-_DE = dot_h.st_api_call.CALL_ST_DELETE_ELEMENT
-_CE = dot_h.st_api_call.CALL_ST_CLEAR_ELEMENTS
-_EL_EN = dot_h.st_api_call.CALL_ST_ELEMENT_ENABLED
-_EL_VI = dot_h.st_api_call.CALL_ST_ELEMENT_VIRTUAL
-_EL_XYZ = dot_h.st_api_call.CALL_ST_ELEMENT_XYZ
-_EL_AIM = dot_h.st_api_call.CALL_ST_ELEMENT_AIM
-_EL_Z = dot_h.st_api_call.CALL_ST_ELEMENT_ZROT
-_EL_AP = dot_h.st_api_call.CALL_ST_ELEMENT_APERTURE
-_EL_SU = dot_h.st_api_call.CALL_ST_ELEMENT_SURFACE
-_EL_OP = dot_h.st_api_call.CALL_ST_ELEMENT_OPTIC
-_EL_GR = dot_h.st_api_call.CALL_ST_ELEMENT_GROUP
+_NE     = glue_batch.st_api_call.CALL_ST_NUM_ELEMENTS
+_AE     = glue_batch.st_api_call.CALL_ST_ADD_ELEMENT
+_DE     = glue_batch.st_api_call.CALL_ST_DELETE_ELEMENT
+_CE     = glue_batch.st_api_call.CALL_ST_CLEAR_ELEMENTS
+_EL_EN  = glue_batch.st_api_call.CALL_ST_ELEMENT_ENABLED
+_EL_VI  = glue_batch.st_api_call.CALL_ST_ELEMENT_VIRTUAL
+_EL_XYZ = glue_batch.st_api_call.CALL_ST_ELEMENT_XYZ
+_EL_AIM = glue_batch.st_api_call.CALL_ST_ELEMENT_AIM
+_EL_Z   = glue_batch.st_api_call.CALL_ST_ELEMENT_ZROT
+# TODO: make st_element_geometry 
+_EL_OP  = glue_batch.st_api_call.CALL_ST_ELEMENT_OPTIC
+_EL_GR  = glue_batch.st_api_call.CALL_ST_ELEMENT_GROUP
 
 ###########################################
 # functions to add/remove/modify elements #
@@ -46,7 +45,7 @@ class element(batcher):
     #                                 int,
     #                                 list[float],
     #                                 list[float]]:
-    #     args = dot_h.args_element()
+    #     args = glue.args_element()
     #     optic_id = ctypes.c_int64()
     #     a_params = make_c_double_8([0 for _ in range(8)])
     #     s_params = make_c_double_8([0 for _ in range(8)])
@@ -85,27 +84,27 @@ class element(batcher):
     def zrot(self, idx: int, zrot: float) -> None:
         return self.adder(generate_api_call(_EL_Z, idx, zrot))
 
-    def aperture(self,
-                 idx: int,
-                 ap: bytes,
-                 params: list[float]) -> None:
-        if isinstance(ap, str): ap = ap[0].encode()
-        assert isinstance(ap, bytes) and len(ap) == 1, \
-            "Aperture type must be a single character byte string."
+    # def aperture(self,
+    #              idx: int,
+    #              ap: bytes,
+    #              params: list[float]) -> None:
+    #     if isinstance(ap, str): ap = ap[0].encode()
+    #     assert isinstance(ap, bytes) and len(ap) == 1, \
+    #         "Aperture type must be a single character byte string."
         
-        _params = _STS.make_c_double_8(params)
-        return self.adder(generate_api_call(_EL_AP, idx, ap, _params))
+    #     _params = _STS.make_c_double_8(params)
+    #     return self.adder(generate_api_call(_EL_AP, idx, ap, _params))
 
-    def surface(self,
-                idx: int,
-                surf: bytes,
-                params: list[float]) -> None:
-        if isinstance(surf, str): surf = surf[0].encode()
-        assert isinstance(surf, bytes) and len(surf) == 1, \
-            "Surface type must be a single character byte string."
+    # def surface(self,
+    #             idx: int,
+    #             surf: bytes,
+    #             params: list[float]) -> None:
+    #     if isinstance(surf, str): surf = surf[0].encode()
+    #     assert isinstance(surf, bytes) and len(surf) == 1, \
+    #         "Surface type must be a single character byte string."
 
-        _params = _STS.make_c_double_8(params)
-        return self.adder(generate_api_call(_EL_SU, idx, surf, _params))
+    #     _params = _STS.make_c_double_8(params)
+    #     return self.adder(generate_api_call(_EL_SU, idx, surf, _params))
 
     def optic(self, idx: int, opt_id: int) -> None:
         return self.adder(generate_api_call(_EL_OP, idx, opt_id))

@@ -1,13 +1,13 @@
 import ctypes
 from typing import Literal
 
-from pysoltrace import dot_h
+from pysoltrace import glue_batch
 from pysoltrace.api.batch.utils import batcher, generate_api_call
 
 # short names
-_SET = dot_h.st_api_call.CALL_ST_SIM_SETUP
-_RUN = dot_h.st_api_call.CALL_ST_SIM_RUN_V2
-_REP = dot_h.st_api_call.CALL_ST_SIM_REPORT
+_SET = glue_batch.st_api_call.CALL_ST_SIM_SETUP
+_RUN = glue_batch.st_api_call.CALL_ST_SIM_RUN_V2
+_REP = glue_batch.st_api_call.CALL_ST_SIM_REPORT
 
 ############################################
 # functions for SolTrace runner management #

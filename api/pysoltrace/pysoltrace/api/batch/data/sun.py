@@ -1,17 +1,17 @@
 import ctypes
 
-from pysoltrace import dot_h, Point, soltrace_structs as _STS
+from pysoltrace import glue_batch, Point, soltrace_structs as _STS
 from pysoltrace.api.batch.utils import batcher, generate_api_call
 
 # short names
-_ADD = dot_h.st_api_call.CALL_ST_ADD_SUN
-_SHA = dot_h.st_api_call.CALL_ST_SUN_SHAPE
-_XYZ = dot_h.st_api_call.CALL_ST_SUN_XYZ
-_POS = dot_h.st_api_call.CALL_ST_SUN_POSITION
-_UD  = dot_h.st_api_call.CALL_ST_SUN_USERDATA
-_AZ  = dot_h.st_api_call.CALL_ST_GET_SUN_AZ_ZEN
-_AE  = dot_h.st_api_call.CALL_ST_GET_SUN_AZ_EL
-_VEC = dot_h.st_api_call.CALL_ST_GET_SUN_VECTOR
+_ADD = glue_batch.st_api_call.CALL_ST_ADD_SUN
+_SHA = glue_batch.st_api_call.CALL_ST_SUN_SHAPE
+_XYZ = glue_batch.st_api_call.CALL_ST_SUN_XYZ
+_POS = glue_batch.st_api_call.CALL_ST_SUN_POSITION
+_UD  = glue_batch.st_api_call.CALL_ST_SUN_USERDATA
+_AZ  = glue_batch.st_api_call.CALL_ST_GET_SUN_AZ_ZEN
+_AE  = glue_batch.st_api_call.CALL_ST_GET_SUN_AZ_EL
+_VEC = glue_batch.st_api_call.CALL_ST_GET_SUN_VECTOR
 
 ###################################
 # functions to add/modify the sun #
@@ -35,7 +35,7 @@ class sun(batcher):
 
     # TODO:
     # def get(self) -> tuple[_STS.sun, list[float], list[float]]:
-    #     args = dot_h.args_sun()
+    #     args = glue.args_sun()
     #     angle = ctypes.c_double()
     #     intensity = ctypes.c_double()
     #     code = self._pdll.st_get_sun(self._pcxt,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import ctypes
 from datetime import datetime
 from dataclasses import dataclass, field
-from pysoltrace import dot_h
+from pysoltrace import glue
 
 def make_c_double_8(params: list[float]) -> ctypes.Array:
     assert isinstance(params, list), f'Expected a list, got {type(params)}'
@@ -27,24 +27,24 @@ class simulation_parameters(base_args):
     latitude:                 float
     longitude:                float
     seed:                     int   = 123
-    number_of_rays:           int   = 1_000_000
-    max_number_of_rays:       int   = 100_000_000
-    tolerance:                float = .01
-    include_sun_shape_errors: bool  = True
-    include_optical_errors:   bool  = True
+    number_of_rays:           int   = 10_000
+    max_number_of_rays:       int   = 1_000_000
+    tolerance:                float = 0.0
+    include_sun_shape_errors: bool  = False
+    include_optical_errors:   bool  = False
     as_power_tower:           bool  = False
 
     @property
     def ctype(self):
-        return dot_h.args_simulation_parameters(self.number_of_rays,
-                                                self.max_number_of_rays,
-                                                self.seed,
-                                                self.tolerance,
-                                                self.latitude,
-                                                self.longitude,
-                                                self.include_sun_shape_errors,
-                                                self.include_optical_errors,
-                                                self.as_power_tower)
+        return glue.args_simulation_parameters(self.number_of_rays,
+                                               self.max_number_of_rays,
+                                               self.seed,
+                                               self.tolerance,
+                                               self.latitude,
+                                               self.longitude,
+                                               self.include_sun_shape_errors,
+                                               self.include_optical_errors,
+                                               self.as_power_tower)
 @dataclass
 class optical_properties_face(base_args):
     transmissivity:          float
@@ -55,7 +55,7 @@ class optical_properties_face(base_args):
 
     @property
     def ctype(self):
-        return dot_h.args_optical_properties_face(self.transmissivity,
+        return glue.args_optical_properties_face(self.transmissivity,
                                                  self.reflectivity,
                                                  self.slope_error,
                                                  self.specularity_error,
@@ -70,10 +70,10 @@ class optical_properties_set(base_args):
 
     @property
     def ctype(self):
-        return dot_h.args_optical_properties_set(ensure_bytes(self.name),
-                                                 self.refraction_index_front,
-                                                 self.refraction_index_back,
-                                                 self.type)
+        return glue.args_optical_properties_set(ensure_bytes(self.name),
+                                                self.refraction_index_front,
+                                                self.refraction_index_back,
+                                                self.type)
     
 @dataclass
 class element(base_args):
@@ -88,12 +88,12 @@ class element(base_args):
     def ctype(self):
         assert len(self.xyz) == 3, f'Expected length 3, got {len(self.xyz)}'
         assert len(self.aim) == 3, f'Expected length 3, got {len(self.aim)}'
-        return dot_h.args_element(*self.xyz,
-                                  *self.aim,
-                                  self.zrot,
-                                  self.enabled_flag,
-                                  self.virtual_flag,
-                                  self.group)
+        return glue.args_element(*self.xyz,
+                                 *self.aim,
+                                 self.zrot,
+                                 self.enabled_flag,
+                                 self.virtual_flag,
+                                 self.group)
 
 @dataclass
 class geometry(base_args):
@@ -104,10 +104,10 @@ class geometry(base_args):
 
     @property
     def ctype(self):
-        return dot_h.args_geometry(make_c_double_8(self.a_params),
-                                   make_c_double_8(self.s_params),
-                                   self.ap,
-                                   self.surf)
+        return glue.args_geometry(make_c_double_8(self.a_params),
+                                  make_c_double_8(self.s_params),
+                                  self.ap,
+                                  self.surf)
 
 @dataclass
 class sun(base_args):
@@ -120,12 +120,12 @@ class sun(base_args):
 
     @property
     def ctype(self):
-        return dot_h.args_sun(self.npoints,
-                              self.x,
-                              self.y,
-                              self.z,
-                              self.sigma_halfwidth_csr,
-                              self.shape)
+        return glue.args_sun(self.npoints,
+                             self.x,
+                             self.y,
+                             self.z,
+                             self.sigma_halfwidth_csr,
+                             self.shape)
 
 @dataclass
 class sun_location(base_args):
@@ -136,10 +136,10 @@ class sun_location(base_args):
 
     @property
     def ctype(self):
-        return dot_h.args_sun_location(self.latitude,
-                                       self.longitude,
-                                       self.timeZone,
-                                       self.altitude)
+        return glue.args_sun_location(self.latitude,
+                                      self.longitude,
+                                      self.timeZone,
+                                      self.altitude)
 
 @dataclass
 class sun_datetime(base_args):
@@ -152,12 +152,12 @@ class sun_datetime(base_args):
 
     @property
     def ctype(self):
-        return dot_h.args_sun_datetime(self.year,
-                                       self.month,
-                                       self.day,
-                                       self.hour,
-                                       self.minute,
-                                       self.second)
+        return glue.args_sun_datetime(self.year,
+                                      self.month,
+                                      self.day,
+                                      self.hour,
+                                      self.minute,
+                                      self.second)
 
     def to_datetime(self) -> datetime:
         return datetime(self.year,
@@ -196,16 +196,16 @@ class group_result(base_args):
     @property
     def ctype(self):
         cast_array_to_ptr = lambda arr: ctypes.cast(make_c_uint64(arr), ctypes.POINTER(ctypes.c_uint64))
-        return dot_h.args_group_result(cast_array_to_ptr(self.absorb_previous_group),
-                                       cast_array_to_ptr(self.reflect_previous_group),
-                                       cast_array_to_ptr(self.transmit_previous_group),
-                                       cast_array_to_ptr(self.virtual_previous_group),
-                                       self.absorb_count,
-                                       self.reflect_count,
-                                       self.transmit_count,
-                                       self.virtual_count,
-                                       self.absorb_sun_previous,
-                                       self.reflect_sun_previous,
-                                       self.transmit_sun_previous,
-                                       self.virtual_sun_previous,
-                                       self.group_id)
+        return glue.args_group_result(cast_array_to_ptr(self.absorb_previous_group),
+                                      cast_array_to_ptr(self.reflect_previous_group),
+                                      cast_array_to_ptr(self.transmit_previous_group),
+                                      cast_array_to_ptr(self.virtual_previous_group),
+                                      self.absorb_count,
+                                      self.reflect_count,
+                                      self.transmit_count,
+                                      self.virtual_count,
+                                      self.absorb_sun_previous,
+                                      self.reflect_sun_previous,
+                                      self.transmit_sun_previous,
+                                      self.virtual_sun_previous,
+                                      self.group_id)

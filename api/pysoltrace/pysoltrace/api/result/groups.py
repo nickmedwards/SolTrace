@@ -1,9 +1,6 @@
 import ctypes
-from pathlib import Path
-from typing import Literal
-import orjson
 
-from pysoltrace import dot_h
+from pysoltrace import glue
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 from pysoltrace.soltrace_structs import group_result
@@ -33,7 +30,7 @@ class groups(context):
     def __call__(self):
         n = self.__get_num()
 
-        results = (dot_h.args_group_result * n)(*[group_result(n).ctype for _ in range(n)])
+        results = (glue.args_group_result * n)(*[group_result(n).ctype for _ in range(n)])
 
         code = self._pdll.st_get_grouped_results_data(self._pcxt, results)
 

@@ -13,7 +13,8 @@ from pysoltrace import dot_h, found_in, \
                        Point, \
                        STAPIv2Exception, \
                        soltrace_constants as _STC, \
-                       soltrace_structs as _STS
+                       soltrace_structs as _STS, \
+                       glue, glue_batch, BACKEND
 
 locate = lambda rel: (Path(__file__).parent / rel).resolve()
 
@@ -1812,5 +1813,5 @@ class TowerDemoTest(STAPIv2TestCase):
         PT.run(-1, True, 4)
 
 if __name__ == '__main__':
-    # print(f'\n\n\n\n{found_in(dot_h)}\n\n\n\n')
+    print(f'\n\n\n\n{BACKEND}\n\n\n\n')
     unittest.main()

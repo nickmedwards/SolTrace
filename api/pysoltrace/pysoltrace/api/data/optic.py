@@ -1,6 +1,6 @@
 import ctypes
 
-from pysoltrace import dot_h, soltrace_structs as _STS
+from pysoltrace import glue, soltrace_structs as _STS
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 
@@ -37,9 +37,9 @@ class optic(context):
     def get(self, optic_id: int) -> tuple[_STS.optical_properties_set, 
                                           _STS.optical_properties_face, 
                                           _STS.optical_properties_face]:
-        opt_set = dot_h.args_optical_properties_set()
-        front = dot_h.args_optical_properties_face()
-        back = dot_h.args_optical_properties_face()
+        opt_set = glue.args_optical_properties_set()
+        front = glue.args_optical_properties_face()
+        back = glue.args_optical_properties_face()
         code = self._pdll.st_get_optical_properties_set(self._pcxt,
                                                        optic_id,
                                                        ctypes.byref(opt_set),

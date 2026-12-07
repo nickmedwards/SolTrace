@@ -1,4 +1,4 @@
-# ***THIS FILE IS GENERATED ON CMAKE BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
+# ***THIS FILE IS GENERATED ON BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
 # To modify, see the generation script glue_factory.py.
 
 import ctypes, os, pathlib, sys
@@ -220,7 +220,7 @@ class empty_args(ctypes.Structure, value_mixin):
 # the following two functions are used to setup the ctypes function pointers for the SolTrace API #
 ###################################################################################################
 
-def __get_dll(path: str = '') -> ctypes.CDLL:
+def get_dll(path: str = '') -> ctypes.CDLL:
     if not os.path.exists(path):
         raise FileNotFoundError(f'Could not find DLL at {path}')
 
@@ -232,7 +232,7 @@ def __get_dll(path: str = '') -> ctypes.CDLL:
     else: return ctypes.CDLL(path)
 
 def setup_dll(path: str = ''):
-    pdll = __get_dll(path)
+    pdll = get_dll(path)
 
     pdll.st_create_context.restype  = st_return_t
     pdll.st_create_context.argtypes = [ctypes.POINTER(st_context_v2_t),
@@ -463,12 +463,12 @@ def setup_dll(path: str = ''):
     pdll.st_get_installed_runners.argtypes = [ctypes.POINTER(ctypes.c_uint8)]
 
     pdll.st_is_runner_installed.restype  = st_return_t
-    pdll.st_is_runner_installed.argtypes = [st_runner_type_t,
+    pdll.st_is_runner_installed.argtypes = [ctypes.c_uint32,
                                             ctypes.POINTER(ctypes.c_bool)]
 
     pdll.st_sim_setup.restype  = st_return_t
     pdll.st_sim_setup.argtypes = [ctypes.c_void_p,
-                                  st_runner_type_t,
+                                  ctypes.c_uint32,
                                   ctypes.POINTER(args_runner_configuration)]
 
     pdll.st_sim_run_v2.restype  = st_return_t

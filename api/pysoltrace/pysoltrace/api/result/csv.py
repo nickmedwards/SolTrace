@@ -1,9 +1,3 @@
-import ctypes
-from pathlib import Path
-from typing import Literal
-import orjson
-
-from pysoltrace import dot_h
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 

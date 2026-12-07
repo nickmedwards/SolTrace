@@ -293,7 +293,7 @@ DLL_FUNCTIONS_SETUP = """#######################################################
 # the following two functions are used to setup the ctypes function pointers for the SolTrace API #
 ###################################################################################################
 
-def __get_dll(path: str = '') -> ctypes.CDLL:
+def get_dll(path: str = '') -> ctypes.CDLL:
     if not os.path.exists(path):
         raise FileNotFoundError(f'Could not find DLL at {path}')
 
@@ -305,7 +305,7 @@ def __get_dll(path: str = '') -> ctypes.CDLL:
     else: return ctypes.CDLL(path)
 
 def setup_dll(path: str = ''):
-    pdll = __get_dll(path)
+    pdll = get_dll(path)
 
 """
 
@@ -325,7 +325,7 @@ from {py_module}.glue import *
 GLUE_BATCH_PY_FOOTER = f"""class st_api_call_args(ctypes.Structure):
     _fields_ = [
         ("payload", st_api_call_payload),
-        ("type",    st_api_call),
+        ("type",    ctypes.c_uint32),
     ]
 
 """
@@ -550,7 +550,7 @@ def track_listed_member(_type: str, _name: str, _cxt: context):
     elif isinstance(_cxt_type, (type_def, funcptr_def)):
         py_def = _cxt_type.py_def
     elif isinstance(_cxt_type, enum_def):
-        py_def = _cxt_type.name
+        py_def = _cxt_type.py_type
     elif _cxt_type == False:
         resolved = False
     else: raise NotImplementedError
@@ -650,8 +650,13 @@ def glue_struct(s: struct_def) -> str:
         default_members = [m for m in s.py_def if len(m.default)]
         defaults = '\n' + glue_class_list_of_tuples('_field_defaults_', default_members, True)
     _name = s.struct_name if isinstance(s, func_def) else s.name
+    _fields = s.py_def[1:] if isinstance(s, func_def) else s.py_def
+
+    if len(_fields) == 0:
+        return f'class {_name}(empty_args): pass \n\n'
+    
     rt = f'class {_name}({"has_defaults" if has_defaults else "ctypes.Structure"}, value_mixin):\n'
-    rt += glue_class_list_of_tuples('_fields_', s.py_def)
+    rt += glue_class_list_of_tuples('_fields_', s.py_def[1:] if isinstance(s, func_def) else s.py_def)
     rt += defaults
 
     return rt + '\n'

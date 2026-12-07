@@ -1,7 +1,7 @@
 import ctypes
 from typing import Literal
 
-from pysoltrace import dot_h, soltrace_structs as _STS
+from pysoltrace import glue, soltrace_structs as _STS
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 
@@ -37,7 +37,7 @@ class parameters(context):
 
     @st_function
     def get(self) -> _STS.simulation_parameters:
-        params = dot_h.args_simulation_parameters()
+        params = glue.args_simulation_parameters()
         code = self._pdll.st_get_simulation_parameters(self._pcxt,
                                                         ctypes.byref(params))
         return code, params.value

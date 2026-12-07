@@ -1,7 +1,7 @@
 import ctypes
 from typing import Literal
 
-from pysoltrace import dot_h
+from pysoltrace import glue
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context, STATIC_DLL
 
@@ -15,9 +15,9 @@ class runner(context):
         installed = ctypes.c_ubyte()
         code = STATIC_DLL.st_get_installed_runners(ctypes.byref(installed))
         return code, {
-            dot_h.st_runner_type_t.NATIVE.name: bool(installed.value & (1 << dot_h.st_runner_type_t.NATIVE.value)),
-            dot_h.st_runner_type_t.EMBREE.name: bool(installed.value & (1 << dot_h.st_runner_type_t.EMBREE.value)),
-            dot_h.st_runner_type_t.OPTIX.name:  bool(installed.value & (1 << dot_h.st_runner_type_t.OPTIX.value)),
+            glue.st_runner_type_t.NATIVE.name: bool(installed.value & (1 << glue.st_runner_type_t.NATIVE.value)),
+            glue.st_runner_type_t.EMBREE.name: bool(installed.value & (1 << glue.st_runner_type_t.EMBREE.value)),
+            glue.st_runner_type_t.OPTIX.name:  bool(installed.value & (1 << glue.st_runner_type_t.OPTIX.value)),
         }
     
     @staticmethod

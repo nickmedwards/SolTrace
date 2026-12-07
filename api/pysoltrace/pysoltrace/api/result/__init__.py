@@ -1,7 +1,7 @@
 import ctypes
 from typing import Literal
 
-from pysoltrace import dot_h
+from pysoltrace import glue
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 from pysoltrace.api.result.csv import csv
@@ -95,7 +95,7 @@ class result(context):
             ((ctypes.c_double * n)() for _ in range(6))
         element_map, stage_map, ray_numbers= \
             ((ctypes.c_uint64 * n)() for _ in range(3))
-        args = dot_h.args_results_data(loc_x, loc_y, loc_z,
+        args = glue.args_results_data(loc_x, loc_y, loc_z,
                                        coz_x, coz_y, coz_z,
                                        element_map,
                                        stage_map,

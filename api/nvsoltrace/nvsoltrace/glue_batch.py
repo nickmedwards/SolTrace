@@ -1,4 +1,4 @@
-# ***THIS FILE IS GENERATED ON CMAKE BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
+# ***THIS FILE IS GENERATED ON BUILD FOR THE API DO NOT MODIFY IT DIRECTLY***
 # To modify, see the generation script glue_factory.py.
 
 import ctypes
@@ -11,70 +11,59 @@ from nvsoltrace.glue import *
 
 class args_st_read_input_json(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("json", ctypes.c_char_p),
     ]
 
 class args_st_read_input_json_file(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",     ctypes.c_void_p),
         ("filename", ctypes.c_char_p),
     ]
 
 class args_st_set_simulation_parameters(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",   ctypes.c_void_p),
         ("params", ctypes.POINTER(args_simulation_parameters)),
     ]
 
 class args_st_sim_rays(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",     ctypes.c_void_p),
         ("raycount", ctypes.c_uint64),
         ("maxcount", ctypes.c_uint64),
     ]
 
 class args_st_sim_errors(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",              ctypes.c_void_p),
         ("include_sun_shape", ctypes.c_bool),
         ("include_optics",    ctypes.c_bool),
     ]
 
 class args_st_sim_location(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("latitude",  ctypes.c_double),
         ("longitude", ctypes.c_double),
     ]
 
 class args_st_sim_tolerance(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("tolerance", ctypes.c_double),
     ]
 
 class args_st_sim_seed(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("seed", ctypes.c_uint64),
     ]
 
 class args_st_get_simulation_parameters(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",   ctypes.c_void_p),
         ("params", ctypes.POINTER(args_simulation_parameters)),
     ]
 
 class args_st_num_optics(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",       ctypes.c_void_p),
         ("num_optics", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
 class args_st_add_optical_properties_set(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",     ctypes.c_void_p),
         ("opt_set",  ctypes.POINTER(args_optical_properties_set)),
         ("front",    ctypes.POINTER(args_optical_properties_face)),
         ("back",     ctypes.POINTER(args_optical_properties_face)),
@@ -83,7 +72,6 @@ class args_st_add_optical_properties_set(ctypes.Structure, value_mixin):
 
 class args_st_get_optical_properties_set(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",     ctypes.c_void_p),
         ("optic_id", ctypes.c_uint64),
         ("opt_set",  ctypes.POINTER(args_optical_properties_set)),
         ("front",    ctypes.POINTER(args_optical_properties_face)),
@@ -92,24 +80,18 @@ class args_st_get_optical_properties_set(ctypes.Structure, value_mixin):
 
 class args_st_delete_optic(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-        ("idx",  ctypes.c_uint32),
+        ("idx", ctypes.c_uint32),
     ]
 
-class args_st_clear_optics(ctypes.Structure, value_mixin):
-    _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-    ]
+class args_st_clear_optics(empty_args): pass 
 
 class args_st_num_elements(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",         ctypes.c_void_p),
         ("num_elements", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
 class args_st_add_element(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",       ctypes.c_void_p),
         ("args",       ctypes.POINTER(args_element)),
         ("opt_id",     ctypes.c_int64),
         ("geom",       ctypes.POINTER(args_geometry)),
@@ -118,7 +100,6 @@ class args_st_add_element(ctypes.Structure, value_mixin):
 
 class args_st_get_element(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",       ctypes.c_void_p),
         ("element_id", ctypes.c_uint64),
         ("args",       ctypes.POINTER(args_element)),
         ("opt_id",     ctypes.POINTER(ctypes.c_int64)),
@@ -127,92 +108,77 @@ class args_st_get_element(ctypes.Structure, value_mixin):
 
 class args_st_get_element_area(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("idx",  ctypes.c_uint64),
         ("area", ctypes.POINTER(ctypes.c_double)),
     ]
 
 class args_st_delete_element(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-        ("idx",  ctypes.c_uint32),
+        ("idx", ctypes.c_uint32),
     ]
 
-class args_st_clear_elements(ctypes.Structure, value_mixin):
-    _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-    ]
+class args_st_clear_elements(empty_args): pass 
 
 class args_st_element_enabled(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",         ctypes.c_void_p),
         ("idx",          ctypes.c_uint32),
         ("enabled_flag", ctypes.c_bool),
     ]
 
 class args_st_element_virtual(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",         ctypes.c_void_p),
         ("idx",          ctypes.c_uint32),
         ("virtual_flag", ctypes.c_bool),
     ]
 
 class args_st_element_xyz(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-        ("idx",  ctypes.c_uint32),
-        ("x",    ctypes.c_double),
-        ("y",    ctypes.c_double),
-        ("z",    ctypes.c_double),
+        ("idx", ctypes.c_uint32),
+        ("x",   ctypes.c_double),
+        ("y",   ctypes.c_double),
+        ("z",   ctypes.c_double),
     ]
 
 class args_st_element_aim(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-        ("idx",  ctypes.c_uint32),
-        ("ax",   ctypes.c_double),
-        ("ay",   ctypes.c_double),
-        ("az",   ctypes.c_double),
+        ("idx", ctypes.c_uint32),
+        ("ax",  ctypes.c_double),
+        ("ay",  ctypes.c_double),
+        ("az",  ctypes.c_double),
     ]
 
 class args_st_element_zrot(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("idx",  ctypes.c_uint32),
         ("zrot", ctypes.c_double),
     ]
 
 class args_st_element_geometry(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("idx",  ctypes.c_uint32),
         ("geom", ctypes.POINTER(args_geometry)),
     ]
 
 class args_st_get_aperture_area(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("geom", ctypes.POINTER(args_geometry)),
         ("area", ctypes.POINTER(ctypes.c_double)),
     ]
 
 class args_st_element_optic(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",   ctypes.c_void_p),
         ("idx",    ctypes.c_uint32),
         ("opt_id", ctypes.c_int64),
     ]
 
 class args_st_element_group(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",  ctypes.c_void_p),
         ("idx",   ctypes.c_uint32),
         ("group", ctypes.c_int32),
     ]
 
 class args_st_add_sun(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("args",      ctypes.POINTER(args_sun)),
         ("angle",     ctypes.POINTER(ctypes.c_double)),
         ("intensity", ctypes.POINTER(ctypes.c_double)),
@@ -220,7 +186,6 @@ class args_st_add_sun(ctypes.Structure, value_mixin):
 
 class args_st_get_sun(has_defaults, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("args",      ctypes.POINTER(args_sun)),
         ("angle",     ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
         ("intensity", ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
@@ -233,22 +198,19 @@ class args_st_get_sun(has_defaults, value_mixin):
 
 class args_st_sun_shape(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",                ctypes.c_void_p),
         ("shape",               ctypes.c_char),
         ("sigma_halfwidth_csr", ctypes.c_double),
     ]
 
 class args_st_sun_xyz(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-        ("x",    ctypes.c_double),
-        ("y",    ctypes.c_double),
-        ("z",    ctypes.c_double),
+        ("x", ctypes.c_double),
+        ("y", ctypes.c_double),
+        ("z", ctypes.c_double),
     ]
 
 class args_st_sun_position(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("lat",  ctypes.c_double),
         ("day",  ctypes.c_double),
         ("hour", ctypes.c_double),
@@ -259,7 +221,6 @@ class args_st_sun_position(ctypes.Structure, value_mixin):
 
 class args_st_sun_userdata(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("npoints",   ctypes.c_uint32),
         ("angle",     ctypes.POINTER(ctypes.c_double)),
         ("intensity", ctypes.POINTER(ctypes.c_double)),
@@ -267,7 +228,6 @@ class args_st_sun_userdata(ctypes.Structure, value_mixin):
 
 class args_st_get_sun_az_zen(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",    ctypes.c_void_p),
         ("calc",    ctypes.c_int),
         ("loc",     ctypes.POINTER(args_sun_location)),
         ("dt",      ctypes.POINTER(args_sun_datetime)),
@@ -277,7 +237,6 @@ class args_st_get_sun_az_zen(ctypes.Structure, value_mixin):
 
 class args_st_get_sun_az_el(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("calc",      ctypes.c_int),
         ("loc",       ctypes.POINTER(args_sun_location)),
         ("dt",        ctypes.POINTER(args_sun_datetime)),
@@ -287,7 +246,6 @@ class args_st_get_sun_az_el(ctypes.Structure, value_mixin):
 
 class args_st_get_sun_vector(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",  ctypes.c_void_p),
         ("calc",  ctypes.c_int),
         ("loc",   ctypes.POINTER(args_sun_location)),
         ("dt",    ctypes.POINTER(args_sun_datetime)),
@@ -298,31 +256,24 @@ class args_st_get_sun_vector(ctypes.Structure, value_mixin):
 
 class args_st_export_json_file(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",     ctypes.c_void_p),
         ("filename", ctypes.c_char_p),
     ]
 
 class args_st_sim_setup(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",        ctypes.c_void_p),
-        ("runner_type", st_runner_type_t),
+        ("runner_type", ctypes.c_uint32),
         ("config",      ctypes.POINTER(args_runner_configuration)),
     ]
 
-class args_st_sim_run_v2(ctypes.Structure, value_mixin):
-    _fields_ = [
-        ("pcxt", ctypes.c_void_p),
-    ]
+class args_st_sim_run_v2(empty_args): pass 
 
 class args_st_sim_report(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",  ctypes.c_void_p),
         ("level", ctypes.c_int),
     ]
 
 class args_st_write_results_csv(has_defaults, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("filename",  ctypes.c_char_p),
         ("precision", ctypes.c_int),
     ]
@@ -333,7 +284,6 @@ class args_st_write_results_csv(has_defaults, value_mixin):
 
 class args_st_write_group_results_json(has_defaults, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("filename",  ctypes.c_char_p),
         ("precision", ctypes.c_int),
         ("indent",    ctypes.c_int),
@@ -346,13 +296,11 @@ class args_st_write_group_results_json(has_defaults, value_mixin):
 
 class args_st_num_intersections(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",              ctypes.c_void_p),
         ("num_intersections", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
 class args_st_locations(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",  ctypes.c_void_p),
         ("loc_x", ctypes.POINTER(ctypes.c_double)),
         ("loc_y", ctypes.POINTER(ctypes.c_double)),
         ("loc_z", ctypes.POINTER(ctypes.c_double)),
@@ -360,7 +308,6 @@ class args_st_locations(ctypes.Structure, value_mixin):
 
 class args_st_cosines(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",  ctypes.c_void_p),
         ("cos_x", ctypes.POINTER(ctypes.c_double)),
         ("cos_y", ctypes.POINTER(ctypes.c_double)),
         ("cos_z", ctypes.POINTER(ctypes.c_double)),
@@ -368,25 +315,21 @@ class args_st_cosines(ctypes.Structure, value_mixin):
 
 class args_st_elementmap(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",        ctypes.c_void_p),
         ("element_map", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
 class args_st_stagemap(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",      ctypes.c_void_p),
         ("stage_map", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
 class args_st_raynumbers(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",        ctypes.c_void_p),
         ("ray_numbers", ctypes.POINTER(ctypes.c_uint64)),
     ]
 
 class args_st_sun_stats(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",     ctypes.c_void_p),
         ("width",    ctypes.POINTER(ctypes.c_double)),
         ("height",   ctypes.POINTER(ctypes.c_double)),
         ("area",     ctypes.POINTER(ctypes.c_double)),
@@ -395,19 +338,16 @@ class args_st_sun_stats(ctypes.Structure, value_mixin):
 
 class args_st_get_results_data(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("data", ctypes.POINTER(args_results_data)),
     ]
 
 class args_st_num_groups(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt",       ctypes.c_void_p),
         ("num_groups", ctypes.POINTER(ctypes.c_size_t)),
     ]
 
 class args_st_get_grouped_results_data(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("pcxt", ctypes.c_void_p),
         ("data", ctypes.POINTER(args_group_result)),
     ]
 
@@ -528,6 +468,6 @@ class st_api_call_payload(ctypes.Union):
 class st_api_call_args(ctypes.Structure):
     _fields_ = [
         ("payload", st_api_call_payload),
-        ("type",    st_api_call),
+        ("type",    ctypes.c_uint32),
     ]
 

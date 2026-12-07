@@ -1,6 +1,6 @@
 import ctypes
 
-from pysoltrace import dot_h, Point, soltrace_structs as _STS
+from pysoltrace import glue, Point, soltrace_structs as _STS
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 
@@ -27,7 +27,7 @@ class sun(context):
 
     @st_function
     def get(self, npoints: int = 0) -> tuple[_STS.sun, list[float], list[float]]:
-        args = dot_h.args_sun()
+        args = glue.args_sun()
         expect_userdata = npoints > 0
         angle     = ctypes.cast((ctypes.c_double * npoints)(), ctypes.POINTER(ctypes.c_double)) \
                     if expect_userdata else ctypes.pointer(ctypes.c_double())

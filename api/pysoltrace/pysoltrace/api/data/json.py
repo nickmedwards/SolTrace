@@ -1,7 +1,6 @@
 from pathlib import Path, WindowsPath
 import orjson
 
-from pysoltrace import dot_h
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 

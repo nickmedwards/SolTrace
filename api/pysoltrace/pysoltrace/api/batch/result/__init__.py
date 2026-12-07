@@ -1,18 +1,18 @@
 import ctypes
 
-from pysoltrace import dot_h
+from pysoltrace import glue_batch
 from pysoltrace.api.batch.utils import batcher, generate_api_call
 from pysoltrace.api.batch.result.csv import csv
 
 # short names
-_NUM = dot_h.st_api_call.CALL_ST_NUM_INTERSECTIONS
-_LOC = dot_h.st_api_call.CALL_ST_LOCATIONS
-_COS = dot_h.st_api_call.CALL_ST_COSINES
-_EL  = dot_h.st_api_call.CALL_ST_ELEMENTMAP
-_STA = dot_h.st_api_call.CALL_ST_STAGEMAP
-_RAY = dot_h.st_api_call.CALL_ST_RAYNUMBERS
-_SUN = dot_h.st_api_call.CALL_ST_SUN_STATS
-_GET = dot_h.st_api_call.CALL_ST_GET_RESULTS_DATA
+_NUM = glue_batch.st_api_call.CALL_ST_NUM_INTERSECTIONS
+_LOC = glue_batch.st_api_call.CALL_ST_LOCATIONS
+_COS = glue_batch.st_api_call.CALL_ST_COSINES
+_EL  = glue_batch.st_api_call.CALL_ST_ELEMENTMAP
+_STA = glue_batch.st_api_call.CALL_ST_STAGEMAP
+_RAY = glue_batch.st_api_call.CALL_ST_RAYNUMBERS
+_SUN = glue_batch.st_api_call.CALL_ST_SUN_STATS
+_GET = glue_batch.st_api_call.CALL_ST_GET_RESULTS_DATA
 
 #############################################
 # functions for SolTrace results management #
@@ -75,11 +75,11 @@ class result(batcher):
             ((ctypes.c_double * n)() for _ in range(6))
         element_map, stage_map, ray_numbers= \
             ((ctypes.c_uint64 * n)() for _ in range(3))
-        args = dot_h.args_results_data(loc_x, loc_y, loc_z,
-                                       coz_x, coz_y, coz_z,
-                                       element_map,
-                                       stage_map,
-                                       ray_numbers)
+        args = glue_batch.args_results_data(loc_x, loc_y, loc_z,
+                                            coz_x, coz_y, coz_z,
+                                            element_map,
+                                            stage_map,
+                                            ray_numbers)
         call = generate_api_call(_GET, ctypes.pointer(args))
         return self.adder(call, lambda: args.value)
 

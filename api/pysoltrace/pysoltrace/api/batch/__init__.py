@@ -1,13 +1,12 @@
 import ctypes
 
-from pysoltrace import dot_h
+from pysoltrace import glue_batch
 from pysoltrace.api.dll import context
 from pysoltrace.api.utils import check_return_code, st_function
 from pysoltrace.api.batch.parameters import parameters
 from pysoltrace.api.batch.data import data
 from pysoltrace.api.batch.runner import runner
 from pysoltrace.api.batch.result import result
-from pysoltrace.api.batch.legacy import legacy
 
 class batch_record:
     __slots__ = ('ready', 'batch_call', '__get_res')
@@ -21,10 +20,17 @@ class batch_record:
     def value(self): return self.__get_res() if self.ready else None
 
     def __repr__(self):
-        call = dot_h.st_api_call(self.batch_call.type)
+        call = glue_batch.st_api_call(self.batch_call.type)
         return f'{call.name} ({self.ready}): {self.value}'
 
 class batch(context):
+    __slots__ = ('parameters',
+                 'data',
+                 'runner',
+                 'result',
+                 '__called',
+                 '__calls')
+
     def __init__(self, pdll, pcxt):
         super().__init__(pdll, pcxt)
 
@@ -32,7 +38,6 @@ class batch(context):
         self.data       = data(self.add)
         self.runner     = runner(self.add)
         self.result     = result(self.add)
-        self.legacy     = legacy(self.add)
 
         self.__called = 0
         # TODO: speed test without the internal list, ie make __call__ take a list
@@ -52,7 +57,6 @@ class batch(context):
         assert num_calls > 0, "No batch calls recorded to call"
 
         callable_brs = self.__calls[self.__called:]
-        void_cast = lambda c: ctypes.cast(ctypes.byref(c), ctypes.c_void_p)
         arr = lambda calls, num: (ctypes.c_void_p * num)(*[
             ctypes.cast(ctypes.byref(br.batch_call), ctypes.c_void_p) for br in calls
         ])

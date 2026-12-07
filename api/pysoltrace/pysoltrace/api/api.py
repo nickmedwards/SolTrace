@@ -7,16 +7,13 @@ from functools import partial
 from colorama import just_fix_windows_console, Fore, Back, Style
 just_fix_windows_console()
 
-from pysoltrace.api.dll import context, setup_dll as _setup_dll, find_dll as _find_dll
+from pysoltrace.api.dll import context, find_dll as _find_dll
 
-# search for nvsoltrace hook into optix runner
-
-from pysoltrace import soltrace_constants as _STC
+from pysoltrace import soltrace_constants as _STC, glue
 from pysoltrace.api.utils import check_return_code, st_function, STAPIv2Exception, STAPIv2Warning
 from pysoltrace.api.runner import runner
 from pysoltrace.api.data import data
 from pysoltrace.api.parameters import parameters
-from pysoltrace.api.legacy import legacy
 from pysoltrace.api.batch import batch
 from pysoltrace.api.result import result
 
@@ -42,7 +39,6 @@ class STAPIv2:
                  'runner',
                  'result',
                  'batch',
-                 'legacy',
                  '__pcxt',
                  '__pdll',
                  '__testing',
@@ -58,7 +54,6 @@ class STAPIv2:
         self.runner     = runner(self.__pdll, self.__pcxt)
         self.result     = result(self.__pdll, self.__pcxt)
         self.batch      = batch(self.__pdll, self.__pcxt)
-        self.legacy     = legacy(self.__pdll, self.__pcxt)
 
         self.__testing      = testing
         self.__benchmarking = benchmarking
@@ -73,12 +68,12 @@ class STAPIv2:
         for k, v in self.__pdll.__dict__.items():
             rt += f'\n{str(k):<{max_key_len}}: {v}'
             if (isinstance(v, ctypes._CFuncPtr)):
-                rt += f'\n{" " * max_key_len}: {[_STC._CTYPES_RE.search(str(arg)).group() for arg in v.argtypes]}'
+                rt += f'\n{" " * max_key_len}: {[_STC.CTYPES_RE.search(str(arg)).group() for arg in v.argtypes]}'
         return rt
 
     def __create(self, override_path: str = '', testing: bool = False):
         dll_f = pathlib.Path(override_path).resolve() if len(override_path) else _find_dll()
-        pdll = _setup_dll(dll_f)
+        pdll = glue.setup_dll(dll_f)
 
         ppcxt = ctypes.c_void_p()
         code = pdll.st_create_context(ctypes.byref(ppcxt), message_cb if not testing else testing_cb)

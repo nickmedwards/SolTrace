@@ -2,8 +2,7 @@ import functools, warnings
 from colorama import just_fix_windows_console, Fore, Back, Style
 just_fix_windows_console()
 
-from pysoltrace import soltrace_constants as _STC
-from pysoltrace import dot_h
+from pysoltrace import soltrace_constants as _STC, glue
 
 ###################################
 # exception and warning reporting #
@@ -29,12 +28,12 @@ def _get_msg(code, msgs, batch_i = None):
         return name, batch_i_str + msgs[code]
 
 def check_return_code(code, batch_i = None):
-    if code == dot_h.st_return_code.SUCCESS: return
-    elif code > dot_h.st_return_code.SUCCESS and code < dot_h.st_return_code.WARNING_FELLBACK_FROM_EMBREE:
+    if code == glue.st_return_code.SUCCESS: return
+    elif code > glue.st_return_code.SUCCESS and code < glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE:
         raise STAPIv2Exception(code, *_get_msg(code, _STC.ST_RETURN_CODE_ERROR_MSG, batch_i))
-    elif code >= dot_h.st_return_code.WARNING_FELLBACK_FROM_EMBREE and code < dot_h.st_return_code.RETURN_COUNT:
+    elif code >= glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE and code < glue.st_return_code.RETURN_COUNT:
         STAPIv2Warning(code, *_get_msg(code, _STC.ST_RETURN_CODE_WARNING_MSG, batch_i))
-    elif code >= dot_h.st_return_code.RETURN_COUNT:
+    elif code >= glue.st_return_code.RETURN_COUNT:
         raise STAPIv2Exception(code, 'UNKNOWN', 'Unknown return code received.')
 
 def st_function(func):

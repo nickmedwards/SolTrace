@@ -1,6 +1,6 @@
 import ctypes
 
-from pysoltrace import dot_h, soltrace_structs as _STS
+from pysoltrace import glue, soltrace_structs as _STS
 from pysoltrace.api.utils import st_function
 from pysoltrace.api.dll import context
 # from pysoltrace.api.utils import make_c_double_8
@@ -39,7 +39,7 @@ class element(context):
                                     int,
                                     list[float],
                                     list[float]]:
-        args = dot_h.args_element()
+        args = glue.args_element()
         optic_id = ctypes.c_int64()
         geom = _STS.geometry().ctype
         code = self._pdll.st_get_element(self._pcxt,

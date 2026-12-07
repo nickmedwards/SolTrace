@@ -1,10 +1,28 @@
 __version__ = "0.0.1"
 
-# find chedder, either in pyshared during development or in pysoltrace.chedder during production
 import os, sys
+from enum import IntEnum
 from pathlib import Path
 
+# Development tree, if present, wins over the installed production copy.
+# for pylance in development tree add the following to .vscode/settings.json 
+# "python.analysis.extraPaths": ["**/api/pysoltrace", "**/api/nvsoltrace"]
+_dev = Path(__file__).resolve().parents[2] / "nvsoltrace"
+if _dev.is_dir():
+    sys.path.insert(0, str(_dev))
 
+class glue_type(IntEnum):
+    PYSOLTRACE = 0
+    NVSOLTRACE = 1
+
+try:
+    from nvsoltrace import glue, glue_batch
+    BACKEND = glue_type.NVSOLTRACE
+except (ImportError, ModuleNotFoundError, OSError):
+    from pysoltrace import glue, glue_batch
+    BACKEND = glue_type.PYSOLTRACE
+
+print(BACKEND.name)
 # try:
 from pysoltrace.chedder import dot_h, found_in # pyright: ignore[reportMissingImports]
 # except (ImportError, ModuleNotFoundError):
@@ -14,11 +32,11 @@ from pysoltrace.chedder import dot_h, found_in # pyright: ignore[reportMissingIm
 
 # no outside of pysoltrace dependencies
 from pysoltrace.point import Point
-from pysoltrace import soltrace_json, glue, glue_batch
+from pysoltrace import soltrace_json
 # depend on other pysoltrace modules
 from pysoltrace import math_utils # Point
-from pysoltrace import soltrace_constants # dot_h
-from pysoltrace import soltrace_structs # dot_h
+from pysoltrace import soltrace_constants # glue
+from pysoltrace import soltrace_structs # glue
 from pysoltrace.api import api, STAPIv2Exception, STAPIv2Warning # soltrace_constants, soltrace_structs
 
 from pysoltrace.legacy import legacy as PySolTrace # api, dot_h, soltrace_json, math_utils, Point
@@ -27,8 +45,10 @@ from pysoltrace import cst_templates as cst # PySolTrace
 
 __all__ = [
     'dot_h',
+    'BACKEND',
     'glue',
     'glue_batch',
+    'glue_type',
     'found_in',
     'math_utils',
     'Point',

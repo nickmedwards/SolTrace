@@ -1,13 +1,13 @@
 import ctypes
 
-from pysoltrace import dot_h, soltrace_structs as _STS
+from pysoltrace import glue_batch, soltrace_structs as _STS
 from pysoltrace.api.batch.utils import batcher, generate_api_call
 
 # short names
-_NUM = dot_h.st_api_call.CALL_ST_NUM_OPTICS
-_ADD = dot_h.st_api_call.CALL_ST_ADD_OPTICAL_PROPERIES_SET
-_DEL = dot_h.st_api_call.CALL_ST_DELETE_OPTIC
-_CL  = dot_h.st_api_call.CALL_ST_CLEAR_OPTICS
+_NUM = glue_batch.st_api_call.CALL_ST_NUM_OPTICS
+_ADD = glue_batch.st_api_call.CALL_ST_ADD_OPTICAL_PROPERTIES_SET
+_DEL = glue_batch.st_api_call.CALL_ST_DELETE_OPTIC
+_CL  = glue_batch.st_api_call.CALL_ST_CLEAR_OPTICS
 
 ##################################################
 # functions to add/remove/set optical properties #
@@ -34,9 +34,9 @@ class optic(batcher):
     # def get(self, optic_id: int) -> tuple[_STS.optical_properties_set, 
     #                                       _STS.optical_properties_face, 
     #                                       _STS.optical_properties_face]:
-    #     opt_set = dot_h.args_optical_properties_set()
-    #     front = dot_h.args_optical_properties_face()
-    #     back = dot_h.args_optical_properties_face()
+    #     opt_set = glue.args_optical_properties_set()
+    #     front = glue.args_optical_properties_face()
+    #     back = glue.args_optical_properties_face()
     #     code = self._pdll.st_get_optical_properties_set(self._pcxt,
     #                                                    optic_id,
     #                                                    ctypes.byref(opt_set),
