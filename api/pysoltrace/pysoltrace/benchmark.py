@@ -64,7 +64,7 @@ except ImportError:
     from .api.utils import check_return_code
     from .api.batch.utils import generate_api_call
 
-from pysoltrace import api, dot_h, soltrace_json as _stjson
+from pysoltrace import api, glue, glue_batch, soltrace_json as _stjson
 
 # set up dummy values
 bytes_str = b'string of bytes'
@@ -73,20 +73,20 @@ c_uint64 = ctypes.c_uint64()
 double_ptr = (ctypes.c_double * 64)()
 uint64_ptr  = (ctypes.c_uint64 * 64)()
 
-sim_params = dot_h.args_simulation_parameters(1, 100, .1, 35.962278, -106.5122622, True, True, False)
+sim_params = glue.args_simulation_parameters(1, 100, .1, 35.962278, -106.5122622, True, True, False)
 
-args_sun_buie     = dot_h.args_sun(0, 2, 2, 2, .5, 'b'.encode())
-args_sun_user     = dot_h.args_sun(len(_stjson.SUN_DEFAULT_USER_ANGLE), 608, 303, 1000, 5, 'd'.encode())
+args_sun_buie     = glue.args_sun(0, 2, 2, 2, .5, 'b'.encode())
+args_sun_user     = glue.args_sun(len(_stjson.SUN_DEFAULT_USER_ANGLE), 608, 303, 1000, 5, 'd'.encode())
 angles            = [0, 1, 2]
 intensities       = [0, 1, 2]
 batch_angles      = (ctypes.c_double * 3)(*angles)
 batch_intensities = (ctypes.c_double * 3)(*intensities)
 
-opt_set = dot_h.args_optical_properties_set("dummy".encode(), 1.1, 1.1, 2)
-front   = dot_h.args_optical_properties_face(.5, .5, 5, 5, 'g'.encode())
-back    = dot_h.args_optical_properties_face(.25, .25, 2, 2, 'g'.encode())
+opt_set = glue.args_optical_properties_set("dummy".encode(), 1.1, 1.1, 2)
+front   = glue.args_optical_properties_face(.5, .5, 5, 5, 'g'.encode())
+back    = glue.args_optical_properties_face(.25, .25, 2, 2, 'g'.encode())
 
-el_args = dot_h.args_element(2, 2, 2, 2, 2, 2, 2, False, True, 'c'.encode(), 'p'.encode())
+el_args = glue.args_element(2, 2, 2, 2, 2, 2, 2, False, True, 'c'.encode(), 'p'.encode())
 opt_id = 0
 
 ap   = b'c'
@@ -96,7 +96,7 @@ s_params = [2, 2]
 batch_a_params = (ctypes.c_double * 8)(*a_params)
 batch_s_params = (ctypes.c_double * 8)(*s_params)
 
-results_args = dot_h.args_results_data(double_ptr, double_ptr, double_ptr, 
+results_args = glue.args_results_data(double_ptr, double_ptr, double_ptr, 
                                        double_ptr, double_ptr, double_ptr,
                                        uint64_ptr, uint64_ptr, uint64_ptr)
 
@@ -143,62 +143,61 @@ def do_var_ctrl_benchmark(_t: timer, inner: Callable[[timer], str], tol: float =
     return _t.summarize(key)
 
 generate_api_func_args = [
-    ('generate read input json call',            generate_api_call, (dot_h.st_api_call.CALL_ST_READ_INPUT_JSON, bytes_str)),
-    ('generate set simulation parameters call',  generate_api_call, (dot_h.st_api_call.CALL_ST_SET_SIMULATION_PARAMETERS, ctypes.pointer(sim_params))),
-    ('generate sim params call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_PARAMS, 1, 100, True)),
-    ('generate sim errors call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_ERRORS, True, True)),
-    ('generate sim location call',               generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_LOCATION, 35.962278, -106.5122622)),
-    ('generate sim tolerance call',              generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_TOLERANCE, .1)),
-    ('generate num optics call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_NUM_OPTICS, ctypes.pointer(c_uint64))),
-    ('generate add optical properties set call', generate_api_call, (dot_h.st_api_call.CALL_ST_ADD_OPTICAL_PROPERIES_SET,
+    ('generate read input json call',            generate_api_call, (glue_batch.st_api_call.CALL_ST_READ_INPUT_JSON, bytes_str)),
+    ('generate set simulation parameters call',  generate_api_call, (glue_batch.st_api_call.CALL_ST_SET_SIMULATION_PARAMETERS, ctypes.pointer(sim_params))),
+    ('generate sim errors call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_SIM_ERRORS, True, True)),
+    ('generate sim location call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_SIM_LOCATION, 35.962278, -106.5122622)),
+    ('generate sim tolerance call',              generate_api_call, (glue_batch.st_api_call.CALL_ST_SIM_TOLERANCE, .1)),
+    ('generate num optics call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_NUM_OPTICS, ctypes.pointer(c_uint64))),
+    ('generate add optical properties set call', generate_api_call, (glue_batch.st_api_call.CALL_ST_ADD_OPTICAL_PROPERTIES_SET,
                                                                      ctypes.pointer(opt_set),
                                                                      ctypes.pointer(front),
                                                                      ctypes.pointer(back),
                                                                      ctypes.pointer(c_uint64))),
-    ('generate delete optic call',               generate_api_call, (dot_h.st_api_call.CALL_ST_DELETE_OPTIC, 0)),
-    ('generate clear optics call',               generate_api_call, (dot_h.st_api_call.CALL_ST_CLEAR_OPTICS, )),
-    ('generate num elements call',               generate_api_call, (dot_h.st_api_call.CALL_ST_NUM_ELEMENTS, ctypes.pointer(c_uint64))),
-    ('generate add element call',                generate_api_call, (dot_h.st_api_call.CALL_ST_ADD_ELEMENT,
+    ('generate delete optic call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_DELETE_OPTIC, 0)),
+    ('generate clear optics call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_CLEAR_OPTICS, )),
+    ('generate num elements call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_NUM_ELEMENTS, ctypes.pointer(c_uint64))),
+    ('generate add element call',                generate_api_call, (glue_batch.st_api_call.CALL_ST_ADD_ELEMENT,
                                                                      ctypes.pointer(el_args),
                                                                      opt_id,
                                                                      batch_a_params,
                                                                      batch_s_params,
                                                                      ctypes.pointer(c_uint64))),
-    ('generate delete element call',             generate_api_call, (dot_h.st_api_call.CALL_ST_DELETE_ELEMENT, 0)),
-    ('generate clear elements call',             generate_api_call, (dot_h.st_api_call.CALL_ST_CLEAR_ELEMENTS, )),
-    ('generate element enabled call',            generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_ENABLED, 0, True)),
-    ('generate element virtual call',            generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_VIRTUAL, 0, False)),
-    ('generate element xyz call',                generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_XYZ, 0, 4, 4, 4)),
-    ('generate element aim call',                generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_AIM, 0, 4, 4, 4)),
-    ('generate element zrot call',               generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_ZROT, 0, 4)),
-    ('generate element aperture call',           generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_APERTURE, 0, ap, batch_a_params)),
-    ('generate element surface call',            generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_SURFACE, 0, surf, batch_s_params)),
-    ('generate element optic call',              generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENT_OPTIC, 0, opt_id)),
-    ('generate add user sun call',               generate_api_call, (dot_h.st_api_call.CALL_ST_ADD_SUN,
+    ('generate delete element call',             generate_api_call, (glue_batch.st_api_call.CALL_ST_DELETE_ELEMENT, 0)),
+    ('generate clear elements call',             generate_api_call, (glue_batch.st_api_call.CALL_ST_CLEAR_ELEMENTS, )),
+    ('generate element enabled call',            generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_ENABLED, 0, True)),
+    ('generate element virtual call',            generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_VIRTUAL, 0, False)),
+    ('generate element xyz call',                generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_XYZ, 0, 4, 4, 4)),
+    ('generate element aim call',                generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_AIM, 0, 4, 4, 4)),
+    ('generate element zrot call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_ZROT, 0, 4)),
+    ('generate element aperture call',           generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_APERTURE, 0, ap, batch_a_params)),
+    ('generate element surface call',            generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_SURFACE, 0, surf, batch_s_params)),
+    ('generate element optic call',              generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENT_OPTIC, 0, opt_id)),
+    ('generate add user sun call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_ADD_SUN,
                                                                      ctypes.pointer(args_sun_user),
                                                                      batch_angles,
                                                                      batch_intensities)),
-    ('generate add user sun call',               generate_api_call, (dot_h.st_api_call.CALL_ST_ADD_SUN,
+    ('generate add user sun call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_ADD_SUN,
                                                                      ctypes.pointer(args_sun_buie),
                                                                      ctypes.pointer(ctypes.c_double()),
                                                                      ctypes.pointer(ctypes.c_double()))),
-    ('generate sun xyz call',                    generate_api_call, (dot_h.st_api_call.CALL_ST_SUN_XYZ, 608, 303, 1000)),
-    ('generate sun userdata call',               generate_api_call, (dot_h.st_api_call.CALL_ST_SUN_USERDATA, 3, batch_angles, batch_intensities)),
-    ('generate sim setup call',                  generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_SETUP, dot_h.st_runner_type_t.NATIVE)),
-    ('generate sim run v2 call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_RUN_V2, )),
-    ('generate sim report call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_SIM_REPORT, 0)),
-    ('generate write results csv call',          generate_api_call, (dot_h.st_api_call.CALL_ST_WRITE_RESULTS_CSV, b'./batch_sample.csv')),
-    ('generate locations call',                  generate_api_call, (dot_h.st_api_call.CALL_ST_LOCATIONS, double_ptr, double_ptr, double_ptr)),
-    ('generate cosines call',                    generate_api_call, (dot_h.st_api_call.CALL_ST_COSINES, double_ptr, double_ptr, double_ptr)),
-    ('generate elementmap call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_ELEMENTMAP, uint64_ptr)),
-    ('generate stagemap call',                   generate_api_call, (dot_h.st_api_call.CALL_ST_STAGEMAP, uint64_ptr)),
-    ('generate raynumbers call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_RAYNUMBERS, uint64_ptr)),
-    ('generate raynumbers call',                 generate_api_call, (dot_h.st_api_call.CALL_ST_SUN_STATS,
+    ('generate sun xyz call',                    generate_api_call, (glue_batch.st_api_call.CALL_ST_SUN_XYZ, 608, 303, 1000)),
+    ('generate sun userdata call',               generate_api_call, (glue_batch.st_api_call.CALL_ST_SUN_USERDATA, 3, batch_angles, batch_intensities)),
+    ('generate sim setup call',                  generate_api_call, (glue_batch.st_api_call.CALL_ST_SIM_SETUP, glue.st_runner_type_t.NATIVE)),
+    ('generate sim run v2 call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_SIM_RUN_V2, )),
+    ('generate sim report call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_SIM_REPORT, 0)),
+    ('generate write results csv call',          generate_api_call, (glue_batch.st_api_call.CALL_ST_WRITE_RESULTS_CSV, b'./batch_sample.csv')),
+    ('generate locations call',                  generate_api_call, (glue_batch.st_api_call.CALL_ST_LOCATIONS, double_ptr, double_ptr, double_ptr)),
+    ('generate cosines call',                    generate_api_call, (glue_batch.st_api_call.CALL_ST_COSINES, double_ptr, double_ptr, double_ptr)),
+    ('generate elementmap call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_ELEMENTMAP, uint64_ptr)),
+    ('generate stagemap call',                   generate_api_call, (glue_batch.st_api_call.CALL_ST_STAGEMAP, uint64_ptr)),
+    ('generate raynumbers call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_RAYNUMBERS, uint64_ptr)),
+    ('generate raynumbers call',                 generate_api_call, (glue_batch.st_api_call.CALL_ST_SUN_STATS,
                                                                      ctypes.pointer(c_double),
                                                                      ctypes.pointer(c_double),
                                                                      ctypes.pointer(c_double),
                                                                      ctypes.pointer(c_uint64))),
-    ('generate get results data call',           generate_api_call, (dot_h.st_api_call.CALL_ST_GET_RESULTS_DATA, ctypes.pointer(results_args)))
+    ('generate get results data call',           generate_api_call, (glue_batch.st_api_call.CALL_ST_GET_RESULTS_DATA, ctypes.pointer(results_args)))
 ]
 
 def inner_delete_optic(_t: timer, count: int = 10):
@@ -364,14 +363,14 @@ def inner_check_success_code(_t: timer, count: int = 10):
     key = 'check success code'
     for _ in range(count):
         _t.ic(key)
-        check_return_code(dot_h.st_return_code.SUCCESS)
+        check_return_code(glue.st_return_code.SUCCESS)
         _t.oc(key)
     return key
 
 def inner_check_error_code(_t: timer, count: int = 10):
     key = 'check error code'
     for _ in range(count):
-        for c in range(1, dot_h.st_return_code.WARNING_FELLBACK_FROM_EMBREE):
+        for c in range(1, glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE):
             try: 
                 _t.ic(key)
                 check_return_code(c)
@@ -416,10 +415,10 @@ stapi_func_calls = [
 
 rand_float_range = lambda min, max: random.randrange(min, max) + random.random()
 def gen_random_sun_args():
-    loc = dot_h.args_sun_location(rand_float_range(-90, 89),
+    loc = glue.args_sun_location(rand_float_range(-90, 89),
                                   rand_float_range(-180, 179),
                                   random.randrange(-11, 11))
-    dt = dot_h.args_sun_datetime(2025,
+    dt = glue.args_sun_datetime(2025,
                                  random.randrange(1, 12),
                                  random.randrange(1, 28),
                                  random.randrange(5, 17),
@@ -432,8 +431,8 @@ def benchmark_solar_calculator(_t: timer, count: int = 10):
     keys = set()
     for _ in range(count):
         r_loc, r_dt = gen_random_sun_args()
-        for _calc in range(dot_h.SolarPositionCalculationMethod.CALCULATOR_COUNT):
-            calc = dot_h.SolarPositionCalculationMethod(_calc)
+        for _calc in range(glue.SolarPositionCalculationMethod.CALCULATOR_COUNT):
+            calc = glue.SolarPositionCalculationMethod(_calc)
             az_zen_k = f'sun az/zen {calc.name}'
             az_el_k = f'sun az/el {calc.name}'
             vector_k = f'sun vector {calc.name}'
@@ -504,13 +503,13 @@ def benchmark_simulation(runner_type):
         return [_t.summarize(k) for k in keys]
     return inner
     
-skip_embree = 'embree' if stapi.is_runner_installed(dot_h.st_runner_type_t.EMBREE) else '_embree'
-skip_optix  = 'optix' if stapi.is_runner_installed(dot_h.st_runner_type_t.OPTIX) else '_optix'
+skip_embree = 'embree' if stapi.is_runner_installed(glue.st_runner_type_t.EMBREE) else '_embree'
+skip_optix  = 'optix' if stapi.is_runner_installed(glue.st_runner_type_t.OPTIX) else '_optix'
 
 benchmark_funcs = [
-    # ('native',    benchmark_simulation(dot_h.st_runner_type_t.NATIVE),  ()), # increase count -> (40, ) # ave ~ 1.51397166, comment out if don't want to wait
-    (skip_embree, benchmark_simulation(dot_h.st_runner_type_t.EMBREE),  ()), # increase count -> (40, )
-    (skip_optix,  benchmark_simulation(dot_h.st_runner_type_t.OPTIX),   ()), # increase count -> (40, ) # ave ~ .36015468, comment out if don't want to wait
+    # ('native',    benchmark_simulation(glue.st_runner_type_t.NATIVE),  ()), # increase count -> (40, ) # ave ~ 1.51397166, comment out if don't want to wait
+    (skip_embree, benchmark_simulation(glue.st_runner_type_t.EMBREE),  ()), # increase count -> (40, )
+    (skip_optix,  benchmark_simulation(glue.st_runner_type_t.OPTIX),   ()), # increase count -> (40, ) # ave ~ .36015468, comment out if don't want to wait
     ('solar calculators', benchmark_solar_calculator, (100, ))
 ]
 

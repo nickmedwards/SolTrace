@@ -153,6 +153,20 @@ class args_st_element_zrot(ctypes.Structure, value_mixin):
         ("zrot", ctypes.c_double),
     ]
 
+class args_st_element_aperture(ctypes.Structure, value_mixin):
+    _fields_ = [
+        ("idx",    ctypes.c_uint32),
+        ("ap",     ctypes.c_char),
+        ("params", ctypes.c_double * 8),
+    ]
+
+class args_st_element_surface(ctypes.Structure, value_mixin):
+    _fields_ = [
+        ("idx",    ctypes.c_uint32),
+        ("surf",   ctypes.c_char),
+        ("params", ctypes.c_double * 8),
+    ]
+
 class args_st_element_geometry(ctypes.Structure, value_mixin):
     _fields_ = [
         ("idx",  ctypes.c_uint32),
@@ -377,35 +391,38 @@ class st_api_call(IntEnum):
     CALL_ST_ELEMENT_XYZ                = 22
     CALL_ST_ELEMENT_AIM                = 23
     CALL_ST_ELEMENT_ZROT               = 24
-    CALL_ST_ELEMENT_GEOMETRY           = 25
-    CALL_ST_GET_APERTURE_AREA          = 26
-    CALL_ST_ELEMENT_OPTIC              = 27
-    CALL_ST_ELEMENT_GROUP              = 28
-    CALL_ST_ADD_SUN                    = 29
-    CALL_ST_GET_SUN                    = 30
-    CALL_ST_SUN_SHAPE                  = 31
-    CALL_ST_SUN_XYZ                    = 32
-    CALL_ST_SUN_POSITION               = 33
-    CALL_ST_SUN_USERDATA               = 34
-    CALL_ST_GET_SUN_AZ_ZEN             = 35
-    CALL_ST_GET_SUN_AZ_EL              = 36
-    CALL_ST_GET_SUN_VECTOR             = 37
-    CALL_ST_EXPORT_JSON_FILE           = 38
-    CALL_ST_SIM_SETUP                  = 39
-    CALL_ST_SIM_RUN_V2                 = 40
-    CALL_ST_SIM_REPORT                 = 41
-    CALL_ST_WRITE_RESULTS_CSV          = 42
-    CALL_ST_WRITE_GROUP_RESULTS_JSON   = 43
-    CALL_ST_NUM_INTERSECTIONS          = 44
-    CALL_ST_LOCATIONS                  = 45
-    CALL_ST_COSINES                    = 46
-    CALL_ST_ELEMENTMAP                 = 47
-    CALL_ST_STAGEMAP                   = 48
-    CALL_ST_RAYNUMBERS                 = 49
-    CALL_ST_SUN_STATS                  = 50
-    CALL_ST_GET_RESULTS_DATA           = 51
-    CALL_ST_NUM_GROUPS                 = 52
-    CALL_ST_GET_GROUPED_RESULTS_DATA   = 53
+    CALL_ST_ELEMENT_APERTURE           = 25
+    CALL_ST_ELEMENT_SURFACE            = 26
+    CALL_ST_ELEMENT_GEOMETRY           = 27
+    CALL_ST_GET_APERTURE_AREA          = 28
+    CALL_ST_ELEMENT_OPTIC              = 29
+    CALL_ST_ELEMENT_GROUP              = 30
+    CALL_ST_ADD_SUN                    = 31
+    CALL_ST_GET_SUN                    = 32
+    CALL_ST_SUN_SHAPE                  = 33
+    CALL_ST_SUN_XYZ                    = 34
+    CALL_ST_SUN_POSITION               = 35
+    CALL_ST_SUN_USERDATA               = 36
+    CALL_ST_GET_SUN_AZ_ZEN             = 37
+    CALL_ST_GET_SUN_AZ_EL              = 38
+    CALL_ST_GET_SUN_VECTOR             = 39
+    CALL_ST_EXPORT_JSON_FILE           = 40
+    CALL_ST_SIM_SETUP                  = 41
+    CALL_ST_SIM_RUN_V2                 = 42
+    CALL_ST_SIM_REPORT                 = 43
+    CALL_ST_WRITE_RESULTS_CSV          = 44
+    CALL_ST_WRITE_GROUP_RESULTS_JSON   = 45
+    CALL_ST_NUM_INTERSECTIONS          = 46
+    CALL_ST_LOCATIONS                  = 47
+    CALL_ST_COSINES                    = 48
+    CALL_ST_ELEMENTMAP                 = 49
+    CALL_ST_STAGEMAP                   = 50
+    CALL_ST_RAYNUMBERS                 = 51
+    CALL_ST_SUN_STATS                  = 52
+    CALL_ST_GET_RESULTS_DATA           = 53
+    CALL_ST_NUM_GROUPS                 = 54
+    CALL_ST_GET_GROUPED_RESULTS_DATA   = 55
+    API_CALL_COUNT                     = 56
 
 class st_api_call_payload(ctypes.Union):
     _fields_ = [
@@ -434,6 +451,8 @@ class st_api_call_payload(ctypes.Union):
         ("element_xyz_args",                args_st_element_xyz),
         ("element_aim_args",                args_st_element_aim),
         ("element_zrot_args",               args_st_element_zrot),
+        ("element_aperture_args",           args_st_element_aperture),
+        ("element_surface_args",            args_st_element_surface),
         ("element_geometry_args",           args_st_element_geometry),
         ("get_aperture_area_args",          args_st_get_aperture_area),
         ("element_optic_args",              args_st_element_optic),

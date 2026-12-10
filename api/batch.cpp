@@ -8,11 +8,6 @@
 // could upgrade by moving non macro stuff to internal _st_* functions and fetch 
 // full context at the beginning of the for loop
 
-bool is_error(st_return_t code)
-{
-    return code > st_return_code::SUCCESS && code < st_return_code::WARNING_FELLBACK_FROM_EMBREE;
-}
-
 STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
 							  void             **arguments, 
 							  st_uint_t        num_calls,
@@ -216,6 +211,22 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
                 code = st_element_zrot(pcxt,
                                        call_args->payload.element_zrot_args.idx,
                                        call_args->payload.element_zrot_args.zrot);
+                break;
+            }
+            case st_api_call::CALL_ST_ELEMENT_APERTURE:
+            {
+                code = st_element_aperture(pcxt,
+                                           call_args->payload.element_aperture_args.idx,
+                                           call_args->payload.element_aperture_args.ap,
+                                           call_args->payload.element_aperture_args.params);
+                break;
+            }
+            case st_api_call::CALL_ST_ELEMENT_SURFACE:
+            {
+                code = st_element_surface(pcxt,
+                                          call_args->payload.element_surface_args.idx,
+                                          call_args->payload.element_surface_args.surf,
+                                          call_args->payload.element_surface_args.params);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_GEOMETRY:

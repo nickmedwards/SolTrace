@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 from datetime import datetime
 
-from pysoltrace import api, dot_h, soltrace_json as st_json, math_utils, Point, soltrace_structs as _STS, STAPIv2Warning
+from pysoltrace import api, soltrace_json as st_json, math_utils, Point, soltrace_structs as _STS, STAPIv2Warning
 
 _default_cls_arg = lambda arg, default_cls, *args: arg if arg != None else default_cls(*args)
 
@@ -199,14 +199,6 @@ class _Optics:
                                                self.back.dist_type[0].encode())
         if _do: return stapi.data.optic.add(opt_set, front, back)
         return stapi.batch.data.optic.add(opt_set, front, back)
-    
-        # call = stapi.generate_api_call(dot_h.st_api_call.CALL_ST_ADD_OPTICAL_PROPERIES_SET,
-        #                                ctypes.pointer(opt_set),
-        #                                ctypes.pointer(front),
-        #                                ctypes.pointer(back),
-        #                                ctypes.pointer(ctypes.c_uint64()))
-        # if _do: return stapi.batch([call])
-        # return call
 
 #############
 # Sun class #
@@ -276,14 +268,7 @@ class _Sun:
 
         if _do: return stapi.data.sun.add(args, _angle, _intensity)
         return stapi.batch.data.sun.add(args, _angle, _intensity)
-
-        # call = stapi.generate_api_call(dot_h.st_api_call.CALL_ST_ADD_SUN,
-        #                                ctypes.pointer(args),
-        #                                _angle,
-        #                                _intensity)
-        # if _do: return stapi.batch([call])
-        # return call
-
+    
     def calc_sun_vector(self): pass # TODO: expose SolTrace::Data::SolarPositionCalculator
 
 #################
@@ -406,16 +391,6 @@ class _Element:
 
         if _do: return stapi.data.element.add(el_args, self.optic.id, geom_args)
         return stapi.batch.data.element.add(el_args, self.optic.id, geom_args)
-        # _a_params = (ctypes.c_double * 8)(*self.aperture_params)
-        # _s_params = (ctypes.c_double * 8)(*self.surface_params)
-        # call = stapi.generate_api_call(dot_h.st_api_call.CALL_ST_ADD_ELEMENT,
-        #                                ctypes.pointer(el_args),
-        #                                self.optic.id,
-        #                                _a_params,
-        #                                _s_params,
-        #                                ctypes.pointer(ctypes.c_uint64()))
-        # if _do: return stapi.batch([call])
-        # return call
 
     #####################
     # Surface Functions #

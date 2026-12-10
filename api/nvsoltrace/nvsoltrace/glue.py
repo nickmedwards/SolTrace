@@ -231,7 +231,7 @@ def get_dll(path: str = '') -> ctypes.CDLL:
         return ctypes.WinDLL(path, winmode=0)
     else: return ctypes.CDLL(path)
 
-def setup_dll(path: str = ''):
+def setup_dll(path: str = '') -> ctypes.CDLL:
     pdll = get_dll(path)
 
     pdll.st_create_context.restype  = st_return_t
@@ -370,6 +370,18 @@ def setup_dll(path: str = ''):
     pdll.st_element_zrot.argtypes = [ctypes.c_void_p,
                                      ctypes.c_uint32,
                                      ctypes.c_double]
+
+    pdll.st_element_aperture.restype  = st_return_t
+    pdll.st_element_aperture.argtypes = [ctypes.c_void_p,
+                                         ctypes.c_uint32,
+                                         ctypes.c_char,
+                                         ctypes.c_double * 8]
+
+    pdll.st_element_surface.restype  = st_return_t
+    pdll.st_element_surface.argtypes = [ctypes.c_void_p,
+                                        ctypes.c_uint32,
+                                        ctypes.c_char,
+                                        ctypes.c_double * 8]
 
     pdll.st_element_geometry.restype  = st_return_t
     pdll.st_element_geometry.argtypes = [ctypes.c_void_p,
@@ -542,4 +554,6 @@ def setup_dll(path: str = ''):
                               ctypes.c_uint32,
                               ctypes.POINTER(st_uint_t),
                               ctypes.c_bool]
+
+    return pdll
 

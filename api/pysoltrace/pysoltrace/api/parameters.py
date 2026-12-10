@@ -19,11 +19,6 @@ class parameters(context):
         return self._pdll.st_sim_rays(self._pcxt, raycount, maxcount)
 
     @st_function
-    def power_tower(self,
-                    is_power_tower: bool) -> None:
-        return self._pdll.st_sim_power_tower(self._pcxt, is_power_tower)
-
-    @st_function
     def errors(self, sun_shape: bool, optical: bool) -> None:
         return self._pdll.st_sim_errors(self._pcxt, sun_shape, optical)
 

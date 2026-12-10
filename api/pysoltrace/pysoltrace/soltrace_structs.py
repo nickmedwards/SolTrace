@@ -32,7 +32,6 @@ class simulation_parameters(base_args):
     tolerance:                float = 0.0
     include_sun_shape_errors: bool  = False
     include_optical_errors:   bool  = False
-    as_power_tower:           bool  = False
 
     @property
     def ctype(self):
@@ -43,8 +42,7 @@ class simulation_parameters(base_args):
                                                self.latitude,
                                                self.longitude,
                                                self.include_sun_shape_errors,
-                                               self.include_optical_errors,
-                                               self.as_power_tower)
+                                               self.include_optical_errors)
 @dataclass
 class optical_properties_face(base_args):
     transmissivity:          float
@@ -175,6 +173,18 @@ class sun_datetime(base_args):
                             dt.hour,
                             dt.minute,
                             dt.second)
+
+@dataclass
+class runner_configuration(base_args):
+    num_threads:    int = 8
+    max_depth:      int = 5
+    as_power_tower: bool = False
+
+    @property
+    def ctype(self):
+        return glue.args_runner_configuration(self.num_threads,
+                                              self.max_depth,
+                                              self.as_power_tower)
 
 class group_result(base_args):
     def __init__(self, num_groups):

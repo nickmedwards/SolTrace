@@ -108,6 +108,15 @@ class element(context):
         return self._pdll.st_element_surface(self._pcxt, idx, surf, _params)
 
     @st_function
+    def geometry(self,
+                 idx: int,
+                 geom: _STS.geometry):
+        assert geom != None, 'Must specify a geometry.'
+        return self._pdll.st_element_geometry(self._pcxt,
+                                              idx,
+                                              ctypes.byref(geom.ctype))
+
+    @st_function
     def optic(self, idx: int, opt_id: int) -> None:
         return self._pdll.st_element_optic(self._pcxt, idx, opt_id)
 

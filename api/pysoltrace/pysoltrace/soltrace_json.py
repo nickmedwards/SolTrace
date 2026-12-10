@@ -2,7 +2,7 @@
 your home for creating and checking the compatability your soltrace json files
 
 TODO: a checker for save_to_json
-TODO: chedder, maybe:
+TODO: maybe:
         struct json_keys {
             static constexpr const char is_stage[] = "is_stage";
             static constexpr const char is_composite[] = "is_composite";

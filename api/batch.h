@@ -135,6 +135,18 @@ typedef struct args_st_element_zrot {
     double    zrot;
 } args_st_element_zrot;
 
+typedef struct args_st_element_aperture {
+    st_uint_t idx;
+    char      ap;
+    double    params[8];
+} args_st_element_aperture;
+
+typedef struct args_st_element_surface {
+    st_uint_t idx;
+    char      surf;
+    double    params[8];
+} args_st_element_surface;
+
 typedef struct args_st_element_geometry {
     st_uint_t     idx;
     args_geometry *geom;
@@ -294,8 +306,7 @@ typedef struct args_st_get_grouped_results_data {
 
 // enum defining all calls available to batch together
 typedef enum st_api_call : st_uint_t {
-    CALL_ST_CREATE_CONTEXT = 0,
-    CALL_ST_READ_INPUT_JSON,
+    CALL_ST_READ_INPUT_JSON = 0,
     CALL_ST_READ_INPUT_JSON_FILE,
     CALL_ST_SET_SIMULATION_PARAMETERS,
     CALL_ST_SIM_RAYS,
@@ -320,6 +331,8 @@ typedef enum st_api_call : st_uint_t {
     CALL_ST_ELEMENT_XYZ,
     CALL_ST_ELEMENT_AIM,
     CALL_ST_ELEMENT_ZROT,
+    CALL_ST_ELEMENT_APERTURE,
+    CALL_ST_ELEMENT_SURFACE,
     CALL_ST_ELEMENT_GEOMETRY,
     CALL_ST_GET_APERTURE_AREA,
     CALL_ST_ELEMENT_OPTIC,
@@ -380,6 +393,8 @@ typedef union st_api_call_payload {
     args_st_element_xyz                element_xyz_args;
     args_st_element_aim                element_aim_args;
     args_st_element_zrot               element_zrot_args;
+    args_st_element_aperture           element_aperture_args;
+    args_st_element_surface            element_surface_args;
     args_st_element_geometry           element_geometry_args;
     args_st_get_aperture_area          get_aperture_area_args;
     args_st_element_optic              element_optic_args;

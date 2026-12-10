@@ -22,14 +22,6 @@ except (ImportError, ModuleNotFoundError, OSError):
     from pysoltrace import glue, glue_batch
     BACKEND = glue_type.PYSOLTRACE
 
-print(BACKEND.name)
-# try:
-from pysoltrace.chedder import dot_h, found_in # pyright: ignore[reportMissingImports]
-# except (ImportError, ModuleNotFoundError):
-#     pyshared_path = Path(__file__).parent.parent / 'pyshared'
-#     sys.path.insert(1, str(pyshared_path))
-#     from pyshared.chedder import dot_h, found_in
-
 # no outside of pysoltrace dependencies
 from pysoltrace.point import Point
 from pysoltrace import soltrace_json
@@ -39,12 +31,11 @@ from pysoltrace import soltrace_constants # glue
 from pysoltrace import soltrace_structs # glue
 from pysoltrace.api import api, STAPIv2Exception, STAPIv2Warning # soltrace_constants, soltrace_structs
 
-from pysoltrace.legacy import legacy as PySolTrace # api, dot_h, soltrace_json, math_utils, Point
+from pysoltrace.legacy import legacy as PySolTrace # api, soltrace_json, math_utils, Point
 
 from pysoltrace import cst_templates as cst # PySolTrace
 
 __all__ = [
-    'dot_h',
     'BACKEND',
     'glue',
     'glue_batch',

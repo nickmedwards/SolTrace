@@ -34,7 +34,7 @@ _TAB = ' ' * 4
 _COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 
 # for st_* functions
-_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2 st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_]*)\) noexcept;')
+_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2 st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_0-9\[\]]*)\) noexcept;')
 
 # for typedefs, but not enums
 _TYPEDEF_RE = re.compile(r"typedef\s+(?!(enum)\b)(?P<type>[\w_*]+?) (?P<name>[^;{}()\[\]]+?)\s*;")
@@ -209,11 +209,6 @@ BATCH_CPP_HEADER = """// ***NOTE***: the code below the following line is genera
 // could upgrade by moving non macro stuff to internal _st_* functions and fetch 
 // full context at the beginning of the for loop
 
-bool is_error(st_return_t code)
-{
-    return code > st_return_code::SUCCESS && code < st_return_code::WARNING_FELLBACK_FROM_EMBREE;
-}
-
 STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
 							  void             **arguments, 
 							  st_uint_t        num_calls,
@@ -304,8 +299,12 @@ def get_dll(path: str = '') -> ctypes.CDLL:
         return ctypes.WinDLL(path, winmode=0)
     else: return ctypes.CDLL(path)
 
-def setup_dll(path: str = ''):
+def setup_dll(path: str = '') -> ctypes.CDLL:
     pdll = get_dll(path)
+
+"""
+
+GLUE_PY_FOOTER = """    return pdll
 
 """
 
@@ -712,10 +711,10 @@ def glue_call_enum(funcs: list[func_def]) -> str:
          'typedef enum st_api_call : st_uint_t {\n'
 
     add_to_enum = lambda s: f'{_TAB}CALL_{s.upper()},\n'
-    rt += add_to_enum(f'{funcs[0].name} = 0')
-    for f in funcs:
-        if should_batch_glue(f):
-            rt += add_to_enum(f.name)
+    should_glue = [_f for _f in funcs if should_batch_glue(_f)]
+    rt += add_to_enum(f'{should_glue[0].name} = 0')
+    for f in should_glue[1:]:
+        rt += add_to_enum(f.name)
 
     rt += f'\n{_TAB}API_CALL_COUNT // sentinel\n' \
           '} st_api_call;\n\n'
@@ -829,6 +828,12 @@ if __name__ == '__main__':
                              key = lambda item: item.start)
     _sorted_funcs = sorted([*_to_list(cxt.funcs)], key = lambda item: item.start)
 
+    # for _f in _sorted_funcs:
+    #     if 'st_element_' in _f.name:
+    #         print()
+    #         print(_f)
+    #     if not _f.resolved:
+    #         print(_f)
     ###################
     # writing batch.h #
     ###################
@@ -883,6 +888,8 @@ if __name__ == '__main__':
             if _.resolved:
                 glue_f.write(glue_func(_))
 
+        glue_f.write(GLUE_PY_FOOTER)
+
     print(f' [glue_factory.py] - Wrote {glue_py}')
 
     with open(glue_batch_py, mode='w', encoding='utf-8', newline='\n') as glue_batch_f:
@@ -900,6 +907,9 @@ if __name__ == '__main__':
             if should_batch_glue(_f):
                 batch_enum_members.append((_f.enum_name, i))
                 i += 1
+
+        batch_enum_members.append(('API_CALL_COUNT', i))
+
         batch_enum = enum_def('st_api_call', '', '',
                               batch_enum_members)
         glue_batch_f.write(glue_enum(batch_enum))
