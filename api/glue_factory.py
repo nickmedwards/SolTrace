@@ -249,7 +249,7 @@ BATCH_CPP_FOOTER = """
                 break;
         }
 
-        if (is_error(code)) break;
+        if (st_is_error(code)) break;
     }
     return code;
 });

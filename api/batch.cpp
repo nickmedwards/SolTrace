@@ -451,7 +451,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
                 break;
         }
 
-        if (is_error(code)) break;
+        if (st_is_error(code)) break;
     }
     return code;
 });

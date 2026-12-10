@@ -205,17 +205,17 @@ typedef enum st_return_code : st_return_t {
 	RETURN_COUNT /* sentinel (not a valid return type) */
 } st_return_code;
 
-STAPI_V2 inline bool is_success(st_return_t code) noexcept
+STAPI_V2 inline bool st_is_success(st_return_t code) noexcept
 {
     return code == st_return_code::SUCCESS;
 }
 
-STAPI_V2 inline bool is_error(st_return_t code) noexcept
+STAPI_V2 inline bool st_is_error(st_return_t code) noexcept
 {
     return code > st_return_code::SUCCESS && code < st_return_code::WARNING_FELLBACK_FROM_EMBREE;
 }
 
-STAPI_V2 inline bool is_warning(st_return_t code) noexcept
+STAPI_V2 inline bool st_is_warning(st_return_t code) noexcept
 {
     return code >= st_return_code::WARNING_FELLBACK_FROM_EMBREE;
 }
