@@ -11,16 +11,12 @@ from pysoltrace.api.dll import context, find_dll as _find_dll
 
 from pysoltrace import soltrace_constants as _STC, glue
 from pysoltrace.api.utils import check_return_code, st_function, STAPIv2Exception, STAPIv2Warning
+from pysoltrace.api.session_context import SessionContext
 from pysoltrace.api.runner import runner
 from pysoltrace.api.data import data
 from pysoltrace.api.parameters import parameters
 from pysoltrace.api.batch import batch
 from pysoltrace.api.result import result
-
-def _free_cxt(dll, pcxt, testing: bool = False):
-    code = dll.st_free_context(pcxt)
-    if not testing:
-        sys.stdout.write(f'Freed context ({pcxt:#x}) with code ({code}) from SolTrace DLL ({dll})\n')
 
 @ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p)
 def message_cb(loc, msg):
@@ -40,20 +36,26 @@ class STAPIv2:
                  'result',
                  'batch',
                  '__pcxt',
+                 '__session',
                  '__pdll',
                  '__testing',
                  '__benchmarking')
     
     def __init__(self, override_path: str = '', testing: bool = False, benchmarking: bool = False):
-        self.__pdll, self.__pcxt = self.__create(override_path, testing)
+        dll_f = pathlib.Path(override_path).resolve() if len(override_path) else _find_dll()
+        self.__pdll = glue.setup_dll(dll_f)
 
-        atexit.register(_free_cxt, self.__pdll, self.__pcxt, testing)
+        self.__session = SessionContext.create(self.__pdll,
+                                               message_cb if not testing else testing_cb,
+                                               dll_f.parent,
+                                               quiet=testing)
 
-        self.parameters = parameters(self.__pdll, self.__pcxt)
-        self.data       = data(self.__pdll, self.__pcxt)
-        self.runner     = runner(self.__pdll, self.__pcxt)
-        self.result     = result(self.__pdll, self.__pcxt)
-        self.batch      = batch(self.__pdll, self.__pcxt)
+        pcxt = self.__session.pcxt
+        self.parameters = parameters(self.__pdll, pcxt)
+        self.data       = data(self.__pdll, pcxt)
+        self.runner     = runner(self.__pdll, pcxt)
+        self.result     = result(self.__pdll, pcxt)
+        self.batch      = batch(self.__pdll, pcxt)
 
         self.__testing      = testing
         self.__benchmarking = benchmarking
@@ -71,29 +73,28 @@ class STAPIv2:
                 rt += f'\n{" " * max_key_len}: {[_STC.CTYPES_RE.search(str(arg)).group() for arg in v.argtypes]}'
         return rt
 
-    def __create(self, override_path: str = '', testing: bool = False):
-        dll_f = pathlib.Path(override_path).resolve() if len(override_path) else _find_dll()
-        pdll = glue.setup_dll(dll_f)
+    def __enter__(self):
+        return self
 
-        ppcxt = ctypes.c_void_p()
-        code = pdll.st_create_context(ctypes.byref(ppcxt), message_cb if not testing else testing_cb)
-        check_return_code(code)
-
-        code = pdll.st_locate_context(ppcxt.value, bytes(dll_f.parent))
-        check_return_code(code)
-
-        return pdll, ppcxt.value
-
-    def reset(self):
-        code = self.__pdll.st_reset_context(self.__pcxt)
-        check_return_code(code)
-        if not self.__benchmarking:
-            sys.stdout.write(f'Reset context ({self.__pcxt:#x})\n')
+    def __exit__(self, *exc):
+        self.free()
+    
+    @property
+    def closed(self) -> bool:
+        return self.__session.closed
 
     def free(self):
-        _free_cxt(self.__pdll, self.__pcxt, self.__testing)
-        atexit.unregister(_free_cxt)
+        """Free the native context. Safe to call more than once."""
+        self.__session.close()
 
+    close = free
+
+    def reset(self):
+        # raises SessionClosedError if already freed
+        self.__session.reset()
+        if not self.__benchmarking:
+            sys.stdout.write(f'Reset context ({self.__session.ptr:#x})\n')
+    
     @staticmethod
     def is_runner_installed(type: int) -> bool:
         return runner.is_installed(type)
@@ -102,4 +103,6 @@ class STAPIv2:
     def get_installed_runners() -> dict[str, bool]:
         return runner.get_installed()
     
-    def sneak(self): return self.__pdll, self.__pcxt, check_return_code
+    def sneak(self):
+        # raises SessionClosedError if freed
+        return self.__pdll, self.__session.pcxt, check_return_code
