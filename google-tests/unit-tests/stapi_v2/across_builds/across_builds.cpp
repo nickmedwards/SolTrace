@@ -1457,8 +1457,8 @@ void test_move_element(st_context_v2_t pcxt, st_runner_type_t runner_type)
     double *loc_z      = new double[num_int];
     uint_fast64_t *els = new uint_fast64_t[num_int];
 
-    st_locations(pcxt, loc_x, loc_y, loc_z);
-    st_elementmap(pcxt, els);
+    st_locations(pcxt, loc_x, loc_y, loc_z, num_int);
+    st_elementmap(pcxt, els, num_int);
 
     uint_fast32_t hit_abs = 0;
     uint_fast32_t hit_refl = 0;
@@ -1497,8 +1497,8 @@ void test_move_element(st_context_v2_t pcxt, st_runner_type_t runner_type)
     loc_z = new double[num_int];
     els   = new uint_fast64_t[num_int];
 
-    st_locations(pcxt, loc_x, loc_y, loc_z);
-    st_elementmap(pcxt, els);
+    st_locations(pcxt, loc_x, loc_y, loc_z, num_int);
+    st_elementmap(pcxt, els, num_int);
 
     hit_abs = 0;
     hit_refl = 0;
@@ -1591,7 +1591,10 @@ void call_stapi_v2_locations(st_context_v2_t  pcxt,
     double *loc_y = new double[num];
     double *loc_z = new double[num];
 
-    ASSERT_EQ(st_locations(pcxt, loc_x, loc_y, loc_z),
+    ASSERT_EQ(st_locations(pcxt, loc_x, loc_y, loc_z, 0),
+              st_return_code::RESULT_CAPACITY_REACHED);
+
+    ASSERT_EQ(st_locations(pcxt, loc_x, loc_y, loc_z, num),
               st_return_code::SUCCESS);
 
     // how should the values in loc be tested?
@@ -1624,7 +1627,10 @@ void call_stapi_v2_cosines(st_context_v2_t  pcxt,
     double *cos_y = new double[num];
     double *cos_z = new double[num];
 
-    ASSERT_EQ(st_cosines(pcxt, cos_x, cos_y, cos_z),
+    ASSERT_EQ(st_cosines(pcxt, cos_x, cos_y, cos_z, 0),
+              st_return_code::RESULT_CAPACITY_REACHED);
+
+    ASSERT_EQ(st_cosines(pcxt, cos_x, cos_y, cos_z, num),
               st_return_code::SUCCESS);
 
     // how should the values in cos be tested?
@@ -1655,7 +1661,10 @@ void call_stapi_v2_elementmap(st_context_v2_t  pcxt,
     
     uint_fast64_t *els = new uint_fast64_t[num];
 
-    ASSERT_EQ(st_elementmap(pcxt, els),
+    ASSERT_EQ(st_elementmap(pcxt, els, 0),
+              st_return_code::RESULT_CAPACITY_REACHED);
+
+    ASSERT_EQ(st_elementmap(pcxt, els, num),
               st_return_code::SUCCESS);
 
     for (uint_fast64_t n = 0; n < num; ++n)
@@ -1686,7 +1695,10 @@ void call_stapi_v2_stagemap(st_context_v2_t  pcxt,
     
     uint_fast64_t *stages = new uint_fast64_t[num];
 
-    ASSERT_EQ(st_stagemap(pcxt, stages),
+    ASSERT_EQ(st_stagemap(pcxt, stages, 0),
+              st_return_code::RESULT_CAPACITY_REACHED);
+
+    ASSERT_EQ(st_stagemap(pcxt, stages, num),
               st_return_code::SUCCESS);
 
     for (uint_fast64_t n = 0; n < num; ++n)
@@ -1716,7 +1728,10 @@ void call_stapi_v2_raynumbers(st_context_v2_t  pcxt,
     
     uint_fast64_t *raynumbers = new uint_fast64_t[num];
 
-    ASSERT_EQ(st_raynumbers(pcxt, raynumbers),
+    ASSERT_EQ(st_raynumbers(pcxt, raynumbers, 0),
+              st_return_code::RESULT_CAPACITY_REACHED);
+
+    ASSERT_EQ(st_raynumbers(pcxt, raynumbers, num),
               st_return_code::SUCCESS);
 
     for (uint_fast64_t n = 0; n < num; ++n)
@@ -1791,7 +1806,13 @@ void call_stapi_v2_get_results_data(st_context_v2_t  pcxt,
     data.element_map = new uint_fast64_t[num];
     data.stage_map   = new uint_fast64_t[num];
     data.ray_numbers = new uint_fast64_t[num];
-
+    data.capacity    = 0;
+    
+    ASSERT_EQ(st_get_results_data(pcxt, &data),
+              st_return_code::RESULT_CAPACITY_REACHED);
+    
+    data.capacity = num;
+    
     ASSERT_EQ(st_get_results_data(pcxt, &data),
               st_return_code::SUCCESS);
 
@@ -1844,7 +1865,10 @@ void call_stapi_v2_get_grouped_results_data(st_context_v2_t  pcxt,
         dummy_data[i].virtual_previous_group  = new uint_fast64_t[num_groups];
     }
     
-    ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data),
+    ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, 0),
+              st_return_code::RESULT_CAPACITY_REACHED);
+    
+    ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, num_groups),
               st_return_code::SUCCESS);
 
     for (size_t i = 0; i < num_groups; ++i)

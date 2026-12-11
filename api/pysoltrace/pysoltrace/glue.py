@@ -46,18 +46,19 @@ class st_return_code(IntEnum):
     RUNNER_NOT_READY_TO_RUN                      = 14
     RUNNER_NOT_READY_TO_REPORT                   = 15
     RESULT_NOT_REPORTED                          = 16
-    EXCEPTION                                    = 17
-    UKNOWN_BATCH_API_CALL_FAILURE                = 18
-    BAD_ALLOCATION                               = 19
-    UKNOWN_CPP_EXCEPTION                         = 20
-    WARNING_FELLBACK_FROM_EMBREE                 = 21
-    WARNING_FELLBACK_FROM_OPTIX                  = 22
-    WARNING_ARGUMENT_IGNORED_BY_RUNNER           = 23
-    WARNING_MAX_RAYS                             = 24
-    WARNING_SUN_SHAPE_IGNORED                    = 25
-    WARNING_GROUP_IGNORED                        = 26
-    WARNING_NOT_FOUND                            = 27
-    RETURN_COUNT                                 = 28
+    RESULT_CAPACITY_REACHED                      = 17
+    EXCEPTION                                    = 18
+    UKNOWN_BATCH_API_CALL_FAILURE                = 19
+    BAD_ALLOCATION                               = 20
+    UKNOWN_CPP_EXCEPTION                         = 21
+    WARNING_FELLBACK_FROM_EMBREE                 = 22
+    WARNING_FELLBACK_FROM_OPTIX                  = 23
+    WARNING_ARGUMENT_IGNORED_BY_RUNNER           = 24
+    WARNING_MAX_RAYS                             = 25
+    WARNING_SUN_SHAPE_IGNORED                    = 26
+    WARNING_GROUP_IGNORED                        = 27
+    WARNING_NOT_FOUND                            = 28
+    RETURN_COUNT                                 = 29
 
 class st_runner_type_t(IntEnum):
     NATIVE       = 0
@@ -192,6 +193,7 @@ class args_results_data(ctypes.Structure, value_mixin):
         ("element_map", ctypes.POINTER(ctypes.c_uint64)),
         ("stage_map",   ctypes.POINTER(ctypes.c_uint64)),
         ("ray_numbers", ctypes.POINTER(ctypes.c_uint64)),
+        ("capacity",    ctypes.c_uint64),
     ]
 
 class args_group_result(ctypes.Structure, value_mixin):
@@ -247,6 +249,10 @@ def setup_dll(path: str = '') -> ctypes.CDLL:
     pdll.st_locate_context.restype  = st_return_t
     pdll.st_locate_context.argtypes = [ctypes.c_void_p,
                                        ctypes.c_char_p]
+
+    pdll.st_set_callback.restype  = st_return_t
+    pdll.st_set_callback.argtypes = [ctypes.c_void_p,
+                                     ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p)]
 
     pdll.st_read_input_json.restype  = st_return_t
     pdll.st_read_input_json.argtypes = [ctypes.c_void_p,
@@ -509,25 +515,30 @@ def setup_dll(path: str = '') -> ctypes.CDLL:
     pdll.st_locations.argtypes = [ctypes.c_void_p,
                                   ctypes.POINTER(ctypes.c_double),
                                   ctypes.POINTER(ctypes.c_double),
-                                  ctypes.POINTER(ctypes.c_double)]
+                                  ctypes.POINTER(ctypes.c_double),
+                                  ctypes.c_uint64]
 
     pdll.st_cosines.restype  = st_return_t
     pdll.st_cosines.argtypes = [ctypes.c_void_p,
                                 ctypes.POINTER(ctypes.c_double),
                                 ctypes.POINTER(ctypes.c_double),
-                                ctypes.POINTER(ctypes.c_double)]
+                                ctypes.POINTER(ctypes.c_double),
+                                ctypes.c_uint64]
 
     pdll.st_elementmap.restype  = st_return_t
     pdll.st_elementmap.argtypes = [ctypes.c_void_p,
-                                   ctypes.POINTER(ctypes.c_uint64)]
+                                   ctypes.POINTER(ctypes.c_uint64),
+                                   ctypes.c_uint64]
 
     pdll.st_stagemap.restype  = st_return_t
     pdll.st_stagemap.argtypes = [ctypes.c_void_p,
-                                 ctypes.POINTER(ctypes.c_uint64)]
+                                 ctypes.POINTER(ctypes.c_uint64),
+                                 ctypes.c_uint64]
 
     pdll.st_raynumbers.restype  = st_return_t
     pdll.st_raynumbers.argtypes = [ctypes.c_void_p,
-                                   ctypes.POINTER(ctypes.c_uint64)]
+                                   ctypes.POINTER(ctypes.c_uint64),
+                                   ctypes.c_uint64]
 
     pdll.st_sun_stats.restype  = st_return_t
     pdll.st_sun_stats.argtypes = [ctypes.c_void_p,
@@ -546,7 +557,8 @@ def setup_dll(path: str = '') -> ctypes.CDLL:
 
     pdll.st_get_grouped_results_data.restype  = st_return_t
     pdll.st_get_grouped_results_data.argtypes = [ctypes.c_void_p,
-                                                 ctypes.POINTER(args_group_result)]
+                                                 ctypes.POINTER(args_group_result),
+                                                 ctypes.c_size_t]
 
     pdll.st_batch.restype  = st_return_t
     pdll.st_batch.argtypes = [ctypes.c_void_p,

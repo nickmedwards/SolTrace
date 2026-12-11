@@ -35,7 +35,6 @@ class STAPIv2:
                  'runner',
                  'result',
                  'batch',
-                 '__pcxt',
                  '__session',
                  '__pdll',
                  '__testing',
@@ -94,6 +93,10 @@ class STAPIv2:
         self.__session.reset()
         if not self.__benchmarking:
             sys.stdout.write(f'Reset context ({self.__session.ptr:#x})\n')
+
+    @st_function
+    def set_callback(self, cb: ctypes.CFUNCTYPE):
+        return self.__pdll.st_set_callback(self.__session.pcxt, cb)
     
     @staticmethod
     def is_runner_installed(type: int) -> bool:

@@ -40,6 +40,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
         // based on the type of call, cast the generic function pointer
         // to the specific function pointer and signature.
         switch (call_args->type) {
+            case st_api_call::CALL_ST_SET_CALLBACK:
+            {
+                code = st_set_callback(pcxt,
+                                       call_args->payload.set_callback_args.cb);
+                break;
+            }
             case st_api_call::CALL_ST_READ_INPUT_JSON:
             {
                 code = st_read_input_json(pcxt,
@@ -389,7 +395,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
                 code = st_locations(pcxt,
                                     call_args->payload.locations_args.loc_x,
                                     call_args->payload.locations_args.loc_y,
-                                    call_args->payload.locations_args.loc_z);
+                                    call_args->payload.locations_args.loc_z,
+                                    call_args->payload.locations_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_COSINES:
@@ -397,25 +404,29 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
                 code = st_cosines(pcxt,
                                   call_args->payload.cosines_args.cos_x,
                                   call_args->payload.cosines_args.cos_y,
-                                  call_args->payload.cosines_args.cos_z);
+                                  call_args->payload.cosines_args.cos_z,
+                                  call_args->payload.cosines_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENTMAP:
             {
                 code = st_elementmap(pcxt,
-                                     call_args->payload.elementmap_args.element_map);
+                                     call_args->payload.elementmap_args.element_map,
+                                     call_args->payload.elementmap_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_STAGEMAP:
             {
                 code = st_stagemap(pcxt,
-                                   call_args->payload.stagemap_args.stage_map);
+                                   call_args->payload.stagemap_args.stage_map,
+                                   call_args->payload.stagemap_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_RAYNUMBERS:
             {
                 code = st_raynumbers(pcxt,
-                                     call_args->payload.raynumbers_args.ray_numbers);
+                                     call_args->payload.raynumbers_args.ray_numbers,
+                                     call_args->payload.raynumbers_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_SUN_STATS:
@@ -442,7 +453,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
             case st_api_call::CALL_ST_GET_GROUPED_RESULTS_DATA:
             {
                 code = st_get_grouped_results_data(pcxt,
-                                                   call_args->payload.get_grouped_results_data_args.data);
+                                                   call_args->payload.get_grouped_results_data_args.data,
+                                                   call_args->payload.get_grouped_results_data_args.capacity);
                 break;
             }
 
@@ -451,7 +463,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
                 break;
         }
 
-        if (st_is_error(code)) break;
+        if (st_is_error(code) == st_return_code::SUCCESS) break;
     }
     return code;
 });

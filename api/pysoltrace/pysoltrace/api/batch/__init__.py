@@ -61,7 +61,6 @@ class batch(context):
             ctypes.cast(ctypes.byref(br.batch_call), ctypes.c_void_p) for br in calls
         ])
         fail_iteration = ctypes.c_uint(0)
-
         code = self._pdll.st_batch(self._pcxt,
                                    arr(callable_brs, num_calls),
                                    num_calls,
@@ -70,5 +69,7 @@ class batch(context):
         check_return_code(code, fail_iteration.value)
         for br in callable_brs: br.ready = True
         self.__called += num_calls
+
+    def sneak(self): return self.__calls, self.__called
 
 __all__ = ['batch', 'batch_record']

@@ -32,28 +32,28 @@ class result(batcher):
     def locations(self, n: int):
         loc_x, loc_y, loc_z = \
             ((ctypes.c_double * n)() for _ in range(3))
-        call = generate_api_call(_LOC, loc_x, loc_y, loc_z)
+        call = generate_api_call(_LOC, loc_x, loc_y, loc_z, n)
         return self.adder(call, lambda: (loc_x[:n], loc_y[:n], loc_z[:n]))
 
     def cosines(self, n: int):
         cos_x, cos_y, cos_z = \
             ((ctypes.c_double * n)() for _ in range(3))
-        call = generate_api_call(_COS, cos_x, cos_y, cos_z)
+        call = generate_api_call(_COS, cos_x, cos_y, cos_z, n)
         return self.adder(call, lambda: (cos_x[:n], cos_y[:n], cos_z[:n]))
     
     def elementmap(self, n: int):
         element_map = (ctypes.c_uint64 * n)()
-        call = generate_api_call(_EL, element_map)
+        call = generate_api_call(_EL, element_map, n)
         return self.adder(call, lambda: element_map[:n])
 
     def stagemap(self, n: int):
         stage_map = (ctypes.c_uint64 * n)()
-        call = generate_api_call(_STA, stage_map)
+        call = generate_api_call(_STA, stage_map, n)
         return self.adder(call, lambda: stage_map[:n])
 
     def raynumbers(self, n: int):
         ray_numbers = (ctypes.c_uint64 * n)()
-        call = generate_api_call(_RAY, ray_numbers)
+        call = generate_api_call(_RAY, ray_numbers, n)
         return self.adder(call, lambda: ray_numbers[:n])
 
     def sun_stats(self):
@@ -79,7 +79,8 @@ class result(batcher):
                                             coz_x, coz_y, coz_z,
                                             element_map,
                                             stage_map,
-                                            ray_numbers)
+                                            ray_numbers,
+                                            n)
         call = generate_api_call(_GET, ctypes.pointer(args))
         return self.adder(call, lambda: args.value)
 

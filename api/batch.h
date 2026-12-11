@@ -14,6 +14,10 @@ extern "C" {
 ///////////////////////
 
 // enum defining all calls available to batch together
+typedef struct args_st_set_callback {
+    p_callback cb;
+} args_st_set_callback;
+
 typedef struct args_st_read_input_json {
     const char *json;
 } args_st_read_input_json;
@@ -258,38 +262,43 @@ typedef struct args_st_write_group_results_json {
 } args_st_write_group_results_json;
 
 typedef struct args_st_num_intersections {
-    uint_fast64_t *num_intersections;
+    uint64_t *num_intersections;
 } args_st_num_intersections;
 
 typedef struct args_st_locations {
-    double *loc_x;
-    double *loc_y;
-    double *loc_z;
+    double   *loc_x;
+    double   *loc_y;
+    double   *loc_z;
+    uint64_t capacity;
 } args_st_locations;
 
 typedef struct args_st_cosines {
-    double *cos_x;
-    double *cos_y;
-    double *cos_z;
+    double   *cos_x;
+    double   *cos_y;
+    double   *cos_z;
+    uint64_t capacity;
 } args_st_cosines;
 
 typedef struct args_st_elementmap {
-    uint_fast64_t *element_map;
+    uint64_t *element_map;
+    uint64_t capacity;
 } args_st_elementmap;
 
 typedef struct args_st_stagemap {
-    uint_fast64_t *stage_map;
+    uint64_t *stage_map;
+    uint64_t capacity;
 } args_st_stagemap;
 
 typedef struct args_st_raynumbers {
-    uint_fast64_t *ray_numbers;
+    uint64_t *ray_numbers;
+    uint64_t capacity;
 } args_st_raynumbers;
 
 typedef struct args_st_sun_stats {
-    double        *width;
-    double        *height;
-    double        *area;
-    uint_fast64_t *nsunrays;
+    double   *width;
+    double   *height;
+    double   *area;
+    uint64_t *nsunrays;
 } args_st_sun_stats;
 
 typedef struct args_st_get_results_data {
@@ -302,11 +311,13 @@ typedef struct args_st_num_groups {
 
 typedef struct args_st_get_grouped_results_data {
     args_group_result *data;
+    size_t            capacity;
 } args_st_get_grouped_results_data;
 
 // enum defining all calls available to batch together
 typedef enum st_api_call : st_uint_t {
-    CALL_ST_READ_INPUT_JSON = 0,
+    CALL_ST_SET_CALLBACK = 0,
+    CALL_ST_READ_INPUT_JSON,
     CALL_ST_READ_INPUT_JSON_FILE,
     CALL_ST_SET_SIMULATION_PARAMETERS,
     CALL_ST_SIM_RAYS,
@@ -368,6 +379,7 @@ typedef enum st_api_call : st_uint_t {
 
 // NOTE: this must follow the order of st_api_call enum
 typedef union st_api_call_payload {
+    args_st_set_callback               set_callback_args;
     args_st_read_input_json            read_input_json_args;
     args_st_read_input_json_file       read_input_json_file_args;
     args_st_set_simulation_parameters  set_simulation_parameters_args;

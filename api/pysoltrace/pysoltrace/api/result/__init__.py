@@ -43,7 +43,7 @@ class result(context):
         loc_x, loc_y, loc_z = \
             ((ctypes.c_double * n)() for _ in range(3))
         code = self._pdll.st_locations(self._pcxt,
-                                       loc_x, loc_y, loc_z)
+                                       loc_x, loc_y, loc_z, n)
         return code, loc_x[:n], loc_y[:n], loc_z[:n]
 
     @st_function
@@ -52,28 +52,28 @@ class result(context):
         cos_x, cos_y, cos_z = \
             ((ctypes.c_double * n)() for _ in range(3))
         code = self._pdll.st_cosines(self._pcxt,
-                                     cos_x, cos_y, cos_z)
+                                     cos_x, cos_y, cos_z, n)
         return code, cos_x[:n], cos_y[:n], cos_z[:n]
     
     @st_function
     def elementmap(self):
         n = self.__get_num()
         element_map = (ctypes.c_uint64 * n)()
-        code = self._pdll.st_elementmap(self._pcxt, element_map)
+        code = self._pdll.st_elementmap(self._pcxt, element_map, n)
         return code, element_map[:n]
 
     @st_function
     def stagemap(self):
         n = self.__get_num()
         stage_map = (ctypes.c_uint64 * n)()
-        code = self._pdll.st_stagemap(self._pcxt, stage_map)
+        code = self._pdll.st_stagemap(self._pcxt, stage_map, n)
         return code, stage_map[:n]
 
     @st_function
     def raynumbers(self):
         n = self.__get_num()
         ray_numbers = (ctypes.c_uint64 * n)()
-        code = self._pdll.st_raynumbers(self._pcxt, ray_numbers)
+        code = self._pdll.st_raynumbers(self._pcxt, ray_numbers, n)
         return code, ray_numbers[:n]
 
     @st_function
@@ -99,8 +99,9 @@ class result(context):
                                        coz_x, coz_y, coz_z,
                                        element_map,
                                        stage_map,
-                                       ray_numbers)
+                                       ray_numbers,
+                                       n)
         code = self._pdll.st_get_results_data(self._pcxt, ctypes.byref(args))
-        return code, { k: v[:n] for k, v in args.value.items() }
+        return code, { k: v[:n] for k, v in args.value.items() if k != 'capacity' }
 
 __all__ = ['result']

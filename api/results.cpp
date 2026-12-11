@@ -32,7 +32,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_intersections",[&]() ->
 STAPI_V2 st_return_t st_locations(st_context_v2_t pcxt,
 								  double 		  *loc_x,
 								  double 		  *loc_y,
-								  double 		  *loc_z) noexcept
+								  double 		  *loc_z, 
+								  uint64_t 		  capacity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_return_t {
     /* *loc_x, *loc_y, *loc_z must be allocated by 
@@ -47,6 +48,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_retu
     glm::dvec3 loc;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
+        if (n >= capacity) 
+            return st_return_code::RESULT_CAPACITY_REACHED;
+        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
@@ -65,7 +69,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_retu
 STAPI_V2 st_return_t st_cosines(st_context_v2_t pcxt,
 							 	double 		    *cos_x,
 							 	double 		    *cos_y,
-							 	double 		    *cos_z) noexcept
+							 	double 		    *cos_z, 
+								uint64_t 		capacity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return_t {
     /* *cos_x, *cos_y, *cos_z must be allocated by 
@@ -80,6 +85,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return
     glm::dvec3 cosine;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
+        if (n >= capacity) 
+            return st_return_code::RESULT_CAPACITY_REACHED;
+        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
@@ -95,7 +103,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return
 });
 }
 
-STAPI_V2 st_return_t st_elementmap(st_context_v2_t pcxt, uint_fast64_t *element_map) noexcept
+STAPI_V2 st_return_t st_elementmap(st_context_v2_t pcxt,
+                                   uint_fast64_t   *element_map, 
+								   uint64_t 	   capacity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_return_t {
     /* *element_map must be allocated by caller using st_num_intersections */
@@ -108,6 +118,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_ret
     uint_fast64_t n = 0;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
+        if (n >= capacity) 
+            return st_return_code::RESULT_CAPACITY_REACHED;
+        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
@@ -120,7 +133,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_ret
 });
 }
 
-STAPI_V2 st_return_t st_stagemap(st_context_v2_t pcxt, uint_fast64_t *stage_map) noexcept
+STAPI_V2 st_return_t st_stagemap(st_context_v2_t pcxt,
+                                 uint_fast64_t   *stage_map, 
+								 uint64_t 		 capacity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_stagemap",[&]() -> st_return_t {
     /* *stage_map must be allocated by caller using st_num_intersections */
@@ -133,13 +148,18 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_stagemap",[&]() -> st_retur
     uint_fast64_t n = number_of_interactions(result);
     // deprecating stages return array of 0s
     for (uint_fast64_t i = 0; i < n; ++i)
+    {
+        if (i >= capacity) 
+            return st_return_code::RESULT_CAPACITY_REACHED;
         stage_map[i] = 0;
-
+    }
     return st_return_code::SUCCESS;
 });
 }
 
-STAPI_V2 st_return_t st_raynumbers(st_context_v2_t pcxt, uint_fast64_t *ray_numbers) noexcept
+STAPI_V2 st_return_t st_raynumbers(st_context_v2_t pcxt,
+                                   uint_fast64_t   *ray_numbers, 
+								   uint64_t 	   capacity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_raynumbers",[&]() -> st_return_t {
     /* *ray_numbers must be allocated by caller using st_num_intersections */
@@ -152,6 +172,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_raynumbers",[&]() -> st_ret
     uint_fast64_t n = 0;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
+        if (n >= capacity) 
+            return st_return_code::RESULT_CAPACITY_REACHED;
+        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
@@ -207,6 +230,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_results_data",[&]() -> 
     glm::dvec3 cosine;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
+        if (n >= data->capacity) 
+            return st_return_code::RESULT_CAPACITY_REACHED;
+        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
@@ -246,7 +272,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_groups",[&]() -> st_ret
 });
 }
 
-STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t pcxt, args_group_result *data) noexcept
+STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t   pcxt,
+												 args_group_result *data,
+												 size_t 		   capacity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[&]() -> st_return_t {
     // data must be preallocated by caller
@@ -259,6 +287,9 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
     std::vector<GroupResult> groups = result->get_grouped_results();
     for (size_t i = 0; i < groups.size(); ++i)
     {
+        if (i >= capacity)
+            return st_return_code::RESULT_CAPACITY_REACHED;
+            
         data[i].group_id              = groups[i].group_id;
         data[i].absorb_count          = groups[i].absorb_count;
         data[i].reflect_count         = groups[i].reflect_count;
@@ -268,10 +299,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
         data[i].reflect_sun_previous  = groups[i].reflect_sun_previous;
         data[i].transmit_sun_previous = groups[i].transmit_sun_previous;
         data[i].virtual_sun_previous  = groups[i].virtual_sun_previous;
-
+        
         // same number of elements in _previous_group vectors as number of groups
         for (size_t j = 0; j < groups.size(); ++j)
         {
+            if (j >= capacity)
+                return st_return_code::RESULT_CAPACITY_REACHED;
+            
             data[i].absorb_previous_group[j]   = groups[i].absorb_previous_group[j];
             data[i].reflect_previous_group[j]  = groups[i].reflect_previous_group[j];
             data[i].transmit_previous_group[j] = groups[i].transmit_previous_group[j];

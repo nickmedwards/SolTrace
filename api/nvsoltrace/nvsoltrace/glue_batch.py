@@ -9,6 +9,11 @@ from nvsoltrace.glue import *
 # the following classes are based on the arguments to batchable functions in stapi_v2.h #
 #########################################################################################
 
+class args_st_set_callback(ctypes.Structure, value_mixin):
+    _fields_ = [
+        ("cb", ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p)),
+    ]
+
 class args_st_read_input_json(ctypes.Structure, value_mixin):
     _fields_ = [
         ("json", ctypes.c_char_p),
@@ -315,31 +320,36 @@ class args_st_num_intersections(ctypes.Structure, value_mixin):
 
 class args_st_locations(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("loc_x", ctypes.POINTER(ctypes.c_double)),
-        ("loc_y", ctypes.POINTER(ctypes.c_double)),
-        ("loc_z", ctypes.POINTER(ctypes.c_double)),
+        ("loc_x",    ctypes.POINTER(ctypes.c_double)),
+        ("loc_y",    ctypes.POINTER(ctypes.c_double)),
+        ("loc_z",    ctypes.POINTER(ctypes.c_double)),
+        ("capacity", ctypes.c_uint64),
     ]
 
 class args_st_cosines(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("cos_x", ctypes.POINTER(ctypes.c_double)),
-        ("cos_y", ctypes.POINTER(ctypes.c_double)),
-        ("cos_z", ctypes.POINTER(ctypes.c_double)),
+        ("cos_x",    ctypes.POINTER(ctypes.c_double)),
+        ("cos_y",    ctypes.POINTER(ctypes.c_double)),
+        ("cos_z",    ctypes.POINTER(ctypes.c_double)),
+        ("capacity", ctypes.c_uint64),
     ]
 
 class args_st_elementmap(ctypes.Structure, value_mixin):
     _fields_ = [
         ("element_map", ctypes.POINTER(ctypes.c_uint64)),
+        ("capacity",    ctypes.c_uint64),
     ]
 
 class args_st_stagemap(ctypes.Structure, value_mixin):
     _fields_ = [
         ("stage_map", ctypes.POINTER(ctypes.c_uint64)),
+        ("capacity",  ctypes.c_uint64),
     ]
 
 class args_st_raynumbers(ctypes.Structure, value_mixin):
     _fields_ = [
         ("ray_numbers", ctypes.POINTER(ctypes.c_uint64)),
+        ("capacity",    ctypes.c_uint64),
     ]
 
 class args_st_sun_stats(ctypes.Structure, value_mixin):
@@ -362,70 +372,73 @@ class args_st_num_groups(ctypes.Structure, value_mixin):
 
 class args_st_get_grouped_results_data(ctypes.Structure, value_mixin):
     _fields_ = [
-        ("data", ctypes.POINTER(args_group_result)),
+        ("data",     ctypes.POINTER(args_group_result)),
+        ("capacity", ctypes.c_size_t),
     ]
 
 class st_api_call(IntEnum):
-    CALL_ST_READ_INPUT_JSON            = 0
-    CALL_ST_READ_INPUT_JSON_FILE       = 1
-    CALL_ST_SET_SIMULATION_PARAMETERS  = 2
-    CALL_ST_SIM_RAYS                   = 3
-    CALL_ST_SIM_ERRORS                 = 4
-    CALL_ST_SIM_LOCATION               = 5
-    CALL_ST_SIM_TOLERANCE              = 6
-    CALL_ST_SIM_SEED                   = 7
-    CALL_ST_GET_SIMULATION_PARAMETERS  = 8
-    CALL_ST_NUM_OPTICS                 = 9
-    CALL_ST_ADD_OPTICAL_PROPERTIES_SET = 10
-    CALL_ST_GET_OPTICAL_PROPERTIES_SET = 11
-    CALL_ST_DELETE_OPTIC               = 12
-    CALL_ST_CLEAR_OPTICS               = 13
-    CALL_ST_NUM_ELEMENTS               = 14
-    CALL_ST_ADD_ELEMENT                = 15
-    CALL_ST_GET_ELEMENT                = 16
-    CALL_ST_GET_ELEMENT_AREA           = 17
-    CALL_ST_DELETE_ELEMENT             = 18
-    CALL_ST_CLEAR_ELEMENTS             = 19
-    CALL_ST_ELEMENT_ENABLED            = 20
-    CALL_ST_ELEMENT_VIRTUAL            = 21
-    CALL_ST_ELEMENT_XYZ                = 22
-    CALL_ST_ELEMENT_AIM                = 23
-    CALL_ST_ELEMENT_ZROT               = 24
-    CALL_ST_ELEMENT_APERTURE           = 25
-    CALL_ST_ELEMENT_SURFACE            = 26
-    CALL_ST_ELEMENT_GEOMETRY           = 27
-    CALL_ST_GET_APERTURE_AREA          = 28
-    CALL_ST_ELEMENT_OPTIC              = 29
-    CALL_ST_ELEMENT_GROUP              = 30
-    CALL_ST_ADD_SUN                    = 31
-    CALL_ST_GET_SUN                    = 32
-    CALL_ST_SUN_SHAPE                  = 33
-    CALL_ST_SUN_XYZ                    = 34
-    CALL_ST_SUN_POSITION               = 35
-    CALL_ST_SUN_USERDATA               = 36
-    CALL_ST_GET_SUN_AZ_ZEN             = 37
-    CALL_ST_GET_SUN_AZ_EL              = 38
-    CALL_ST_GET_SUN_VECTOR             = 39
-    CALL_ST_EXPORT_JSON_FILE           = 40
-    CALL_ST_SIM_SETUP                  = 41
-    CALL_ST_SIM_RUN_V2                 = 42
-    CALL_ST_SIM_REPORT                 = 43
-    CALL_ST_WRITE_RESULTS_CSV          = 44
-    CALL_ST_WRITE_GROUP_RESULTS_JSON   = 45
-    CALL_ST_NUM_INTERSECTIONS          = 46
-    CALL_ST_LOCATIONS                  = 47
-    CALL_ST_COSINES                    = 48
-    CALL_ST_ELEMENTMAP                 = 49
-    CALL_ST_STAGEMAP                   = 50
-    CALL_ST_RAYNUMBERS                 = 51
-    CALL_ST_SUN_STATS                  = 52
-    CALL_ST_GET_RESULTS_DATA           = 53
-    CALL_ST_NUM_GROUPS                 = 54
-    CALL_ST_GET_GROUPED_RESULTS_DATA   = 55
-    API_CALL_COUNT                     = 56
+    CALL_ST_SET_CALLBACK               = 0
+    CALL_ST_READ_INPUT_JSON            = 1
+    CALL_ST_READ_INPUT_JSON_FILE       = 2
+    CALL_ST_SET_SIMULATION_PARAMETERS  = 3
+    CALL_ST_SIM_RAYS                   = 4
+    CALL_ST_SIM_ERRORS                 = 5
+    CALL_ST_SIM_LOCATION               = 6
+    CALL_ST_SIM_TOLERANCE              = 7
+    CALL_ST_SIM_SEED                   = 8
+    CALL_ST_GET_SIMULATION_PARAMETERS  = 9
+    CALL_ST_NUM_OPTICS                 = 10
+    CALL_ST_ADD_OPTICAL_PROPERTIES_SET = 11
+    CALL_ST_GET_OPTICAL_PROPERTIES_SET = 12
+    CALL_ST_DELETE_OPTIC               = 13
+    CALL_ST_CLEAR_OPTICS               = 14
+    CALL_ST_NUM_ELEMENTS               = 15
+    CALL_ST_ADD_ELEMENT                = 16
+    CALL_ST_GET_ELEMENT                = 17
+    CALL_ST_GET_ELEMENT_AREA           = 18
+    CALL_ST_DELETE_ELEMENT             = 19
+    CALL_ST_CLEAR_ELEMENTS             = 20
+    CALL_ST_ELEMENT_ENABLED            = 21
+    CALL_ST_ELEMENT_VIRTUAL            = 22
+    CALL_ST_ELEMENT_XYZ                = 23
+    CALL_ST_ELEMENT_AIM                = 24
+    CALL_ST_ELEMENT_ZROT               = 25
+    CALL_ST_ELEMENT_APERTURE           = 26
+    CALL_ST_ELEMENT_SURFACE            = 27
+    CALL_ST_ELEMENT_GEOMETRY           = 28
+    CALL_ST_GET_APERTURE_AREA          = 29
+    CALL_ST_ELEMENT_OPTIC              = 30
+    CALL_ST_ELEMENT_GROUP              = 31
+    CALL_ST_ADD_SUN                    = 32
+    CALL_ST_GET_SUN                    = 33
+    CALL_ST_SUN_SHAPE                  = 34
+    CALL_ST_SUN_XYZ                    = 35
+    CALL_ST_SUN_POSITION               = 36
+    CALL_ST_SUN_USERDATA               = 37
+    CALL_ST_GET_SUN_AZ_ZEN             = 38
+    CALL_ST_GET_SUN_AZ_EL              = 39
+    CALL_ST_GET_SUN_VECTOR             = 40
+    CALL_ST_EXPORT_JSON_FILE           = 41
+    CALL_ST_SIM_SETUP                  = 42
+    CALL_ST_SIM_RUN_V2                 = 43
+    CALL_ST_SIM_REPORT                 = 44
+    CALL_ST_WRITE_RESULTS_CSV          = 45
+    CALL_ST_WRITE_GROUP_RESULTS_JSON   = 46
+    CALL_ST_NUM_INTERSECTIONS          = 47
+    CALL_ST_LOCATIONS                  = 48
+    CALL_ST_COSINES                    = 49
+    CALL_ST_ELEMENTMAP                 = 50
+    CALL_ST_STAGEMAP                   = 51
+    CALL_ST_RAYNUMBERS                 = 52
+    CALL_ST_SUN_STATS                  = 53
+    CALL_ST_GET_RESULTS_DATA           = 54
+    CALL_ST_NUM_GROUPS                 = 55
+    CALL_ST_GET_GROUPED_RESULTS_DATA   = 56
+    API_CALL_COUNT                     = 57
 
 class st_api_call_payload(ctypes.Union):
     _fields_ = [
+        ("set_callback_args",               args_st_set_callback),
         ("read_input_json_args",            args_st_read_input_json),
         ("read_input_json_file_args",       args_st_read_input_json_file),
         ("set_simulation_parameters_args",  args_st_set_simulation_parameters),

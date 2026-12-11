@@ -77,3 +77,14 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locate_context", [&]() -> s
     return st_return_code::INVALID_ARGUMENTS;
 });
 }
+
+STAPI_V2 st_return_t st_set_callback(st_context_v2_t pcxt, p_callback cb) noexcept
+{
+return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_callback", [&]() -> st_return_t {
+    CONTEXT(pcxt);
+
+    cxt->p_cb = cb;
+
+    return st_return_code::SUCCESS;
+});
+}

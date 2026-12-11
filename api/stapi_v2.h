@@ -168,7 +168,7 @@ typedef uint32_t st_uint_t;
 
 /* changing return code convention from v1
    to be in line with industry convention.
-   i.e. 0 for success, non-zero for failure. */
+   i.e. 0 for success, non-zero for other. */
 typedef st_uint_t st_return_t;
 
 typedef enum st_return_code : st_return_t {
@@ -189,6 +189,7 @@ typedef enum st_return_code : st_return_t {
 	RUNNER_NOT_READY_TO_RUN,
 	RUNNER_NOT_READY_TO_REPORT,
 	RESULT_NOT_REPORTED,
+	RESULT_CAPACITY_REACHED,
 	EXCEPTION,
 	UKNOWN_BATCH_API_CALL_FAILURE,
 	BAD_ALLOCATION,
@@ -205,19 +206,28 @@ typedef enum st_return_code : st_return_t {
 	RETURN_COUNT /* sentinel (not a valid return type) */
 } st_return_code;
 
-STAPI_V2 inline bool st_is_success(st_return_t code) noexcept
+/* returns st_return_code::SUCCESS if code is st_return_code::SUCCESS and st_return_code::FAILURE otherwise */
+STAPI_V2 inline st_return_t st_is_success(st_return_t code) noexcept
 {
-    return code == st_return_code::SUCCESS;
+	return code == st_return_code::SUCCESS
+		   ? st_return_code::SUCCESS
+		   : st_return_code::FAILURE;
 }
 
-STAPI_V2 inline bool st_is_error(st_return_t code) noexcept
+/* returns st_return_code::SUCCESS if code is an error code and st_return_code::FAILURE otherwise */
+STAPI_V2 inline st_return_t st_is_error(st_return_t code) noexcept
 {
-    return code > st_return_code::SUCCESS && code < st_return_code::WARNING_FELLBACK_FROM_EMBREE;
+	return code > st_return_code::SUCCESS && code < st_return_code::WARNING_FELLBACK_FROM_EMBREE
+		   ? st_return_code::SUCCESS
+		   : st_return_code::FAILURE;
 }
 
-STAPI_V2 inline bool st_is_warning(st_return_t code) noexcept
+/* returns st_return_code::SUCCESS if code is a warning code and st_return_code::FAILURE otherwise */
+STAPI_V2 inline st_return_t st_is_warning(st_return_t code) noexcept
 {
-    return code >= st_return_code::WARNING_FELLBACK_FROM_EMBREE;
+    return code >= st_return_code::WARNING_FELLBACK_FROM_EMBREE
+		   ? st_return_code::SUCCESS
+		   : st_return_code::FAILURE;
 }
 
 #ifndef DEFAULT_NUM_THREADS
@@ -262,6 +272,7 @@ STAPI_V2 st_return_t st_create_context(st_context_v2_t* pcxt, p_callback cb = nu
 STAPI_V2 st_return_t st_reset_context(st_context_v2_t pcxt) noexcept;
 STAPI_V2 st_return_t st_free_context(st_context_v2_t pcxt) noexcept;
 STAPI_V2 st_return_t st_locate_context(st_context_v2_t pcxt, const char *path) noexcept;
+STAPI_V2 st_return_t st_set_callback(st_context_v2_t pcxt, p_callback cb) noexcept;
 
 ////////////////////////////////
 // Simlulation Data Functions //
@@ -509,48 +520,59 @@ STAPI_V2 st_return_t st_write_group_results_json(st_context_v2_t pcxt,
                                                  int             indent = 4) noexcept;
 
 // functions to get results directly
-STAPI_V2 st_return_t st_num_intersections(st_context_v2_t pcxt, uint_fast64_t *num_intersections) noexcept;
+STAPI_V2 st_return_t st_num_intersections(st_context_v2_t pcxt, uint64_t *num_intersections) noexcept;
 STAPI_V2 st_return_t st_locations(st_context_v2_t pcxt,
 								  double 		  *loc_x,
 								  double 		  *loc_y,
-								  double 		  *loc_z) noexcept;
+								  double 		  *loc_z, 
+								  uint64_t 		  capacity) noexcept;
 STAPI_V2 st_return_t st_cosines(st_context_v2_t pcxt,
 							 	double 		    *cos_x,
 							 	double 		    *cos_y,
-							 	double 		    *cos_z) noexcept;
-STAPI_V2 st_return_t st_elementmap(st_context_v2_t pcxt, uint_fast64_t *element_map) noexcept;
-STAPI_V2 st_return_t st_stagemap(st_context_v2_t pcxt, uint_fast64_t *stage_map) noexcept;
-STAPI_V2 st_return_t st_raynumbers(st_context_v2_t pcxt, uint_fast64_t *ray_numbers) noexcept;
+							 	double 		    *cos_z, 
+								uint64_t 		capacity) noexcept;
+STAPI_V2 st_return_t st_elementmap(st_context_v2_t pcxt,
+								   uint64_t 	   *element_map, 
+								   uint64_t 	   capacity) noexcept;
+STAPI_V2 st_return_t st_stagemap(st_context_v2_t pcxt,
+								 uint64_t 		 *stage_map, 
+								 uint64_t 		 capacity) noexcept;
+STAPI_V2 st_return_t st_raynumbers(st_context_v2_t pcxt,
+								   uint64_t 	   *ray_numbers, 
+								   uint64_t 	   capacity) noexcept;
 STAPI_V2 st_return_t st_sun_stats(st_context_v2_t pcxt,
 								  double 		  *width,
 								  double 		  *height,
 								  double 		  *area,
-								  uint_fast64_t	  *nsunrays) noexcept;
+								  uint64_t	  	  *nsunrays) noexcept;
 typedef struct args_results_data {
-	double 		  *loc_x;
-	double 		  *loc_y;
-	double 		  *loc_z;
-	double 		  *cos_x;
-	double 		  *cos_y;
-	double 		  *cos_z;
-	uint_fast64_t *element_map;
-	uint_fast64_t *stage_map;
-	uint_fast64_t *ray_numbers;
+	double 	 *loc_x;
+	double 	 *loc_y;
+	double 	 *loc_z;
+	double 	 *cos_x;
+	double 	 *cos_y;
+	double 	 *cos_z;
+	uint64_t *element_map;
+	uint64_t *stage_map;
+	uint64_t *ray_numbers;
+	uint64_t capacity;
 } args_results_data;
 STAPI_V2 st_return_t st_get_results_data(st_context_v2_t pcxt, args_results_data *data) noexcept;
 
 // functions to get grouped results directly
 STAPI_V2 st_return_t st_num_groups(st_context_v2_t pcxt, size_t *num_groups) noexcept;
 typedef struct args_group_result {
-	uint_fast64_t *absorb_previous_group;
-	uint_fast64_t *reflect_previous_group;
-	uint_fast64_t *transmit_previous_group;
-	uint_fast64_t *virtual_previous_group;
-	uint_fast64_t absorb_count, reflect_count, transmit_count, virtual_count;
-	uint_fast64_t absorb_sun_previous, reflect_sun_previous, transmit_sun_previous, virtual_sun_previous;
-	int32_t group_id;
+	uint64_t *absorb_previous_group;
+	uint64_t *reflect_previous_group;
+	uint64_t *transmit_previous_group;
+	uint64_t *virtual_previous_group;
+	uint64_t absorb_count, reflect_count, transmit_count, virtual_count;
+	uint64_t absorb_sun_previous, reflect_sun_previous, transmit_sun_previous, virtual_sun_previous;
+	int32_t  group_id;
 } args_group_result;
-STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t pcxt, args_group_result *data) noexcept;
+STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t   pcxt,
+												 args_group_result *data,
+												 size_t 		   capacity) noexcept;
 
 typedef struct empty_args { char c_cpp_compatible; } empty_args;
 

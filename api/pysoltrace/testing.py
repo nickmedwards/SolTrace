@@ -4,6 +4,8 @@ from datetime import datetime
 from math import sin, cos, pi, sqrt
 import orjson
 import numpy as np
+from colorama import just_fix_windows_console, Fore, Back, Style
+just_fix_windows_console()
 
 # TODO: make a script to blow up the build dir, run the wheel build, make the build dir, make .venv and pip install wheel, run this file
 
@@ -1023,9 +1025,9 @@ class Results:
         width, height, area, nsunrays = self.stapi.result.sun_stats()
 
         if self.runner_type != glue.st_runner_type_t.OPTIX: self.assertGreater(width, 0)
-        else:                                                self.assertEqual(width, 0)
+        else:                                               self.assertEqual(width, 0)
         if self.runner_type != glue.st_runner_type_t.OPTIX: self.assertGreater(height, 0)
-        else:                                                self.assertEqual(height, 0)
+        else:                                               self.assertEqual(height, 0)
         
         self.assertGreater(area, 0)
         self.assertGreater(nsunrays, 0)
@@ -1156,6 +1158,7 @@ class BatchTests(STAPIv2TestCase):
         self.assertEqual(inter_rec.value, None)
 
         self.stapi.batch()
+        
         self.assertEqual(el_rec.value, 126)
         self.assertEqual(inter_rec.value, self.stapi.result.num())
 
@@ -1225,7 +1228,7 @@ class BatchTests(STAPIv2TestCase):
         self.stapi.batch()
         self.assertEqual(rec.value, 0)
 
-        self.stapi.batch.data.optic.add(self.opt_set, self.front, self.back)
+        self.stapi.data.optic.add(self.opt_set, self.front, self.back)
         rec = self.stapi.batch.data.optic.num()
         self.stapi.batch()
         self.assertEqual(rec.value, 1)
@@ -1629,6 +1632,7 @@ class BatchTests(STAPIv2TestCase):
         self.stapi.batch()
         results = rec.value
         for k in results.keys():
+            if k == 'capacity': continue
             self.assertEqual(len(results[k][:n]), n)
 
 """

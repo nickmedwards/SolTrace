@@ -32,7 +32,7 @@ class groups(context):
 
         results = (glue.args_group_result * n)(*[group_result(n).ctype for _ in range(n)])
 
-        code = self._pdll.st_get_grouped_results_data(self._pcxt, results)
+        code = self._pdll.st_get_grouped_results_data(self._pcxt, results, n)
 
         # TODO: need to make this better, look at annual_NSTTF_analysis.py for group results example
         def get_values(_ctype):
