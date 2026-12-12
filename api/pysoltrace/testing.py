@@ -488,6 +488,12 @@ class ParametersTests(STAPIv2TestCase):
         rt_params = self.stapi.parameters.get()
         self.assertEqual(rt_params['tolerance'], .1)
 
+    def test_set_tolerance_parameter(self):
+        self.stapi.parameters.seed(608)
+
+        rt_params = self.stapi.parameters.get()
+        self.assertEqual(rt_params['seed'], 608)
+
 class DataJSONTests(STAPIv2TestCase):
     def test_load_json_str(self):
         f = open(locate('sample.json'), mode='rb')
@@ -1653,7 +1659,6 @@ class BatchTests(STAPIv2TestCase):
             if k == 'capacity': continue
             self.assertEqual(len(results[k][:n]), n)
 
-"""
 class LegacyTests(STAPIv2TestCase):
     def setUp(self):
         super().setUp()
@@ -1728,8 +1733,8 @@ class LegacyTests(STAPIv2TestCase):
         self.assertDictEqual(args, self.el_args.ctype.value)
         self.assertEqual(optic_id, self.opt_id)
         self.assertEqual(geom['a_params'][0], self.geom_args.a_params[0])
-        self.assertEqual(geom['s_params'][0], 1 / (2 * self.geom_args.s_params[0]))
-        self.assertEqual(geom['s_params'][1], 1 / (2 * self.geom_args.s_params[1]))
+        self.assertEqual(geom['s_params'][0], self.geom_args.s_params[0])
+        self.assertEqual(geom['s_params'][1], self.geom_args.s_params[1])
 
 class TowerDemoTest(STAPIv2TestCase):
     def setUp(self):
@@ -1737,9 +1742,7 @@ class TowerDemoTest(STAPIv2TestCase):
 
     def test_with_stages(self):
         PT = PySolTrace(testing = True)
-        # this object has data from previous legacy tests?
-        PT.clear_optics()
-        PT.clear_stages()
+        
         # Create two optics types - one for reflector, and one for absorber.
         opt_ref = PT.add_optic("Reflector")
         opt_ref.front.reflectivity = 1.
@@ -1800,9 +1803,7 @@ class TowerDemoTest(STAPIv2TestCase):
     
     def test_without_stages(self):
         PT = PySolTrace(testing = True)
-        # this object has data from previous legacy tests?
-        PT.clear_optics()
-        PT.clear_stages()
+        
         # Create two optics types - one for reflector, and one for absorber.
         opt_ref = PT.add_optic("Reflector")
         opt_ref.front.reflectivity = 1.
@@ -1815,9 +1816,6 @@ class TowerDemoTest(STAPIv2TestCase):
         sun.position.x = 1.
         sun.position.y = -1.
         sun.position.z = 99.
-
-        # Reflector stage
-        # st = PT.add_stage()
 
         #absorber element height
         abs_pos = Point(0., 0., 10.)
@@ -1842,7 +1840,6 @@ class TowerDemoTest(STAPIv2TestCase):
             el.surface_flat()
             el.aperture_rectangle(1.0,1.95)
 
-        # sta = PT.add_stage()
         # flat absorber element
         ela = PT.add_element()
         ela.position = abs_pos
@@ -1860,6 +1857,73 @@ class TowerDemoTest(STAPIv2TestCase):
         PT.is_surface_errors = True
 
         PT.run(-1, True, 4)
-"""
+ 
+    def test_run_reseed_run(self):
+        PT = PySolTrace(testing = True)
+        
+        # Create two optics types - one for reflector, and one for absorber.
+        opt_ref = PT.add_optic("Reflector")
+        opt_ref.front.reflectivity = 1.
+        opt_abs = PT.add_optic("Absorber")
+        opt_abs.front.reflectivity = 0.
+
+        # Sun
+        sun = PT.add_sun()
+        # Give sun an arbitrary position
+        sun.position.x = 1.
+        sun.position.y = -1.
+        sun.position.z = 99.
+
+        #absorber element height
+        abs_pos = Point(0., 0., 10.)
+
+        # Create a heliostat at some random x,y position, reflecting to the receiver
+        for i in range(-1,2):
+            hpos = [sin(i*pi/2)*5, cos(i*pi/2)*5]
+            # hpos = [random.uniform(-10,10), random.uniform(-10,10)]
+            el = PT.add_element()
+            el.optic = opt_ref
+            el.position.x = hpos[0]
+            el.position.y = hpos[1]
+            # calculate the vectors - receiver, sun, and aim
+            rvec = (abs_pos - el.position).unitize()
+            svec = sun.position.unitize()
+            avec = (rvec + svec)/2.
+            # assign the aim vector. scale by a large number
+            el.aim = el.position + avec*100.
+            # compute surface z rotation to align with plane of the ground
+            el.zrot = PT.util_calc_zrot_azel(avec)
+            # Set surface and aperture characteristics
+            el.surface_flat()
+            el.aperture_rectangle(1.0,1.95)
+
+        # flat absorber element
+        ela = PT.add_element()
+        ela.position = abs_pos
+        ela.aim.z = 0.
+        ela.aim.x = 0.
+        ela.aim.y = 5.
+        ela.optic = opt_abs
+        ela.surface_flat()
+        ela.aperture_rectangle(2,2)  
+
+        # set simulation parameters
+        PT.num_ray_hits = 1e3
+        PT.max_rays_traced = PT.num_ray_hits*100
+        PT.is_sunshape = True 
+        PT.is_surface_errors = True
+
+        PT.run(608, True, 4)
+        ray_data_608 = PT.raydata
+
+        PT.run(415, True, 4)
+        ray_data_415 = PT.raydata
+
+        for i in range(len(ray_data_608['loc_x'])):
+            # check locations are different
+            self.assertNotEqual(ray_data_608['loc_x'][i], ray_data_415['loc_x'][i])
+            self.assertNotEqual(ray_data_608['loc_y'][i], ray_data_415['loc_y'][i])
+            self.assertNotEqual(ray_data_608['loc_z'][i], ray_data_415['loc_z'][i])
+        
 if __name__ == '__main__':
     unittest.main()

@@ -31,6 +31,10 @@ class parameters(context):
         return self._pdll.st_sim_tolerance(self._pcxt, tolerance)
 
     @st_function
+    def seed(self, seed: int) -> None:
+        return self._pdll.st_sim_seed(self._pcxt, seed)
+
+    @st_function
     def get(self) -> _STS.simulation_parameters:
         params = glue.args_simulation_parameters()
         code = self._pdll.st_get_simulation_parameters(self._pcxt,

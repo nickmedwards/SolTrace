@@ -49,6 +49,7 @@ from datetime import datetime
 
 from pysoltrace import api, soltrace_json as st_json, math_utils, Point, soltrace_structs as _STS, STAPIv2Warning
 
+_default_list_arg = lambda arg: arg if arg != None else []
 _default_cls_arg = lambda arg, default_cls, *args: arg if arg != None else default_cls(*args)
 
 def _format_class(prefix, 
@@ -92,9 +93,9 @@ class _Face:
                     slope_error:     float = 0.95,          #RMS slope error [mrad]
                     spec_error:      float = 0.2,            #RMS specularity error [mrad]
                     userefltable:    bool  = False,             #Flag [bool] use reflectivity table
-                    refltable:       list  = [],  #[[angle1,refl1],[...]]
+                    refltable:       list  = None,  #[[angle1,refl1],[...]]
                     usetranstable:   bool  = False,             #Flag [bool] use transmissivity table
-                    transtable:      list  = [],  #[[angle1,trans1],[...]]
+                    transtable:      list  = None,  #[[angle1,trans1],[...]]
                 ):
         self.dist_type       = dist_type
         self.refraction_real = refraction_real
@@ -103,9 +104,9 @@ class _Face:
         self.slope_error     = slope_error
         self.spec_error      = spec_error
         self.userefltable    = userefltable
-        self.refltable       = refltable
+        self.refltable       = _default_list_arg(refltable)
         self.usetranstable   = usetranstable
-        self.transtable      = transtable
+        self.transtable      = _default_list_arg(transtable)
         ## Distribution type for surface interactions. One of:
         # {'g':Gaussian, 'p':Pillbox, 'd':Diffuse }
         ## Real component of the refraction index
@@ -215,12 +216,12 @@ class _Sun:
                  shape: Literal['g', 'p', 'b', 'd'] = 'g',
                  sigma: float = 4.65,
                  position: Point = None,
-                 user_intensity_table: list = []):
+                 user_intensity_table: list = None):
         self.point_source = point_source
         self.shape        = shape
         self.sigma        = sigma
         self.position     = _default_cls_arg(position, Point, 0, 0, 100)
-        self.user_intensity_table = user_intensity_table
+        self.user_intensity_table = _default_list_arg(user_intensity_table)
         #  ## Flag indicating whether the sun is modeled as a point source at a finite distance.
         # ## Sun shape model. One of: {'p':Pillbox, 'g':Gaussian, 'd':data table, 'f':gray diffuse}
         # ## [mrad] Half-width or std. dev. of the error distribution
@@ -408,7 +409,7 @@ class _Element:
         # calculated in SolTrace::Data::make_surface_from_type
         self.surface_params[0] = focal_len_x
         self.surface_params[1] = focal_len_y
-        self.aperture_params[2:8] = [0., 0., 0., 0., 0., 0.]
+        self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
     
     def surface_flat(self):
@@ -420,26 +421,26 @@ class _Element:
         self.surface = 'o'
         self.surface_params[0] = vertex_curv
         self.surface_params[1] = kappa
-        self.aperture_params[2:8] = [0., 0., 0., 0., 0., 0.]
+        self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_conical(self, theta: float):
         self.surface = 'c'
         self.surface_params[0] = theta
-        self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
+        self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_cylindrical(self, radius: float):
         self.surface = 't'
         self.surface_params[0] = 1./radius
-        self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
+        self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_toroid(self, rad_annulus: float, rad_ring: float):
         self.surface = 'd'
         self.surface_params[0] = rad_annulus
         self.surface_params[1] = rad_ring
-        self.aperture_params[2:8] = [0., 0., 0., 0., 0., 0.]
+        self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_zernicke(self, file_path: str):
@@ -623,17 +624,18 @@ class legacy:
     ###################################
     def __init__(self,
                  sun:               _Sun = None,
-                 optics:            list[_Optics] = [],
-                 stages:            list[_Stage]  = [],
+                 optics:            list[_Optics] = None,
+                 stages:            list[_Stage]  = None,
                  num_ray_hits:      int   = int(1e5),
                  max_rays_traced:   int   = int(1e7),
                  is_sunshape:       bool  = True,
                  is_surface_errors: bool  = True,
                  dni:               float = 1000.,
                  testing:           bool  = False):
+        self.stapi = None
         self.sun = sun
-        self.optics = optics
-        self.stages = stages
+        self.optics = _default_list_arg(optics)
+        self.stages = _default_list_arg(stages)
         self.num_ray_hits = num_ray_hits
         self.max_rays_traced = max_rays_traced
         self.is_sunshape = is_sunshape
@@ -661,13 +663,13 @@ class legacy:
         if stnew != None: stnew = new_st
         else:             return new_st
 
-    def Create(self, as_power_tower: bool, _do: bool = False):
+    def Create(self, seed: int, _do: bool = False):
         calls = [
-            self.stapi.batch.legacy.sim_params(int(self.num_ray_hits),
-                                               int(self.max_rays_traced),
-                                               as_power_tower),
+            self.stapi.batch.parameters.rays(int(self.num_ray_hits),
+                                             int(self.max_rays_traced)),
             self.stapi.batch.parameters.errors(self.is_sunshape,
                                                self.is_surface_errors),
+            self.stapi.batch.parameters.seed(seed),
             self.sun.Create(self.stapi, _do),
             *[op.Create(self.stapi, _do) for op in self.optics],
             *[el.Create(self.stapi, None, _do) for el in self._elements]
@@ -738,9 +740,7 @@ class legacy:
             stage   | Stage associated with ray hit
             number  | Ray number
         """
-        if not self.stapi: raise ValueError("No SolTrace API object (STAPIv2) created. Call PySolTrace.run to initialize the object.")
-
-        if self.raydata: return self.raydata
+        if self.stapi == None: raise ValueError("No SolTrace API object (STAPIv2) created. Call PySolTrace.run to initialize the object.")
 
         results_data = self.stapi.result.get()
 
@@ -771,10 +771,8 @@ class legacy:
             'area' --> area of sun box
             'nsunrays' --> Number of sun rays simulated
         """
-        if not self.stapi: raise ValueError("No SolTrace API object (STAPIv2) created. Call PySolTrace.run to initialize the object.")
+        if self.stapi == None: raise ValueError("No SolTrace API object (STAPIv2) created. Call PySolTrace.run to initialize the object.")
         
-        if self.sunstats: return self.sunstats
-
         self.sunstats = {
             item[0]: item[1] 
             for item in 
@@ -788,7 +786,8 @@ class legacy:
     def run(self,
             seed:           int  = -1,
             as_power_tower: bool = False,
-            nthread:        int  = 1,
+            nthread:        int  = 8,
+            max_depth:      int  = 5,
             thread_id:      int  = 0,
             no_callback:    bool = False,
             runner_type:    Literal[0, 1, 2] = 0):
@@ -818,20 +817,16 @@ class legacy:
         #     Argument used by the multi-threading call. Do not manually specify this value.
 
         # pdll = self.__load_dll()
+        if self.stapi != None: self.stapi.free()
+
         self.stapi = api(testing = self.testing)
 
         if seed<0:
             seed = random.randint(1,int(1e9))
 
-        if nthread <= 1:
-            runthread = 1
-            runseed = [seed]
-        elif nthread > 1:
-            runthread = nthread
-            runseed = [seed + 608 * i for i in range(nthread)]
-
-        sim_data_calls = self.Create(as_power_tower)
-        self.stapi.batch.runner.setup(runner_type, runthread, runseed)
+        sim_data_calls = self.Create(seed)
+        config = _STS.runner_configuration(nthread, max_depth, as_power_tower)
+        self.stapi.batch.runner.setup(runner_type, config)
         self.stapi.batch.runner.run()
         self.stapi.batch.runner.report()
 

@@ -9,6 +9,7 @@ _RAYS = glue_batch.st_api_call.CALL_ST_SIM_RAYS
 _ERR  = glue_batch.st_api_call.CALL_ST_SIM_ERRORS
 _LOC  = glue_batch.st_api_call.CALL_ST_SIM_LOCATION
 _TOL  = glue_batch.st_api_call.CALL_ST_SIM_TOLERANCE
+_SEED = glue_batch.st_api_call.CALL_ST_SIM_SEED
 
 ##################################################
 # functions for simulation parameters management #
@@ -28,6 +29,9 @@ class parameters(batcher):
 
     def tolerance(self, tolerance: float) -> None:
         return self.adder(generate_api_call(_TOL, tolerance))
+
+    def seed(self, seed: int) -> None:
+        return self.adder(generate_api_call(_SEED, seed))
 
     # TODO:
     # def get(self) -> _STS.simulation_parameters:
