@@ -460,11 +460,11 @@ typedef struct st_api_call_args {
 /* loop, based on the st_api_call tag carried in st_api_call_args.    */
 /* Error codes break the loop, and warning codes are ignored.         */
 /* ------------------------------------------------------------------ */
-STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
-							  void 			   **arguments,
-							  st_uint_t  	   count,
-                              st_uint_t		   *fail_iteration,
-                              bool 			   verbose) noexcept;
+STAPI_V2 st_return_t st_batch(st_context_v2_t        pcxt,
+							  const st_api_call_args *arguments, 
+							  st_uint_t              num_calls,
+                              st_uint_t              *fail_iteration,
+                              bool                   verbose) noexcept;
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -503,3 +503,10 @@ class st_api_call_args(ctypes.Structure):
         ("type",    ctypes.c_uint32),
     ]
 
+def add_st_batch(pdll: ctypes.CDLL):
+    pdll.st_batch.restype  = st_return_t
+    pdll.st_batch.argtypes = [ctypes.c_void_p,
+                              ctypes.POINTER(st_api_call_args),   # or ctypes.c_void_p
+                              ctypes.c_uint32,
+                              ctypes.POINTER(st_uint_t),
+                              ctypes.c_bool]

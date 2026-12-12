@@ -184,7 +184,7 @@ class _Optics:
         else:            return new_optics
 
     def Create(self, stapi: api, _do: bool = False):
-        opt_set = _STS.optical_properties_set(self.name.encode(), 
+        opt_set = _STS.optical_properties_set(self.name.encode() if isinstance(self.name, str) else self.name, 
                                               self.front.refraction_real,
                                               self.back.refraction_real,
                                               self.type)
@@ -192,12 +192,12 @@ class _Optics:
                                                self.front.reflectivity,
                                                self.front.slope_error,
                                                self.front.spec_error,
-                                               self.front.dist_type[0].encode())
+                                               self.front.dist_type[0].encode() if isinstance(self.front.dist_type[0], str) else self.front.dist_type[0])
         back    = _STS.optical_properties_face(self.back.transmissivity,
                                                self.back.reflectivity,
                                                self.back.slope_error,
                                                self.back.spec_error,
-                                               self.back.dist_type[0].encode())
+                                               self.back.dist_type[0].encode() if isinstance(self.back.dist_type[0], str) else self.back.dist_type[0])
         if _do: return stapi.data.optic.add(opt_set, front, back)
         return stapi.batch.data.optic.add(opt_set, front, back)
 
@@ -257,7 +257,7 @@ class _Sun:
                         self.position.y,
                         self.position.z,
                         self.sigma,
-                        self.shape[0].encode(),
+                        self.shape[0].encode() if isinstance(self.shape[0], str) else self.shape[0],
                         npoints)
 
         _angle     = []
@@ -387,8 +387,8 @@ class _Element:
                                self.virtual)
         geom_args = _STS.geometry(self.aperture_params,
                                   self.surface_params,
-                                  self.aperture.encode(),
-                                  self.surface.encode())
+                                  self.aperture.encode() if isinstance(self.aperture, str) else self.aperture,
+                                  self.surface.encode() if isinstance(self.surface, str) else self.surface)
 
         if _do: return stapi.data.element.add(el_args, self.optic.id, geom_args)
         return stapi.batch.data.element.add(el_args, self.optic.id, geom_args)
@@ -398,13 +398,13 @@ class _Element:
     #####################
     
     def surface_spherical(self, radius: float):
-        self.surface = _STC.surface.SPHERE
+        self.surface = _STC.surface.SPHERE.value
         self.surface_params[0] = 1. / radius
         self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_parabolic(self, focal_len_x: float, focal_len_y: float):
-        self.surface = _STC.surface.PARABOLA
+        self.surface = _STC.surface.PARABOLA.value
         # skipping conversion, 1. / (2. * focal_len), as it's 
         # calculated in SolTrace::Data::make_surface_from_type
         self.surface_params[0] = focal_len_x
@@ -413,62 +413,62 @@ class _Element:
         return True
     
     def surface_flat(self):
-        self.surface = _STC.surface.FLAT
+        self.surface = _STC.surface.FLAT.value
         self.surface_params = [0. for _ in _Element.PARAM_RANGE]
         return True
     
     def surface_hypellip(self, vertex_curv: float, kappa: float):
-        self.surface = _STC.surface.HYPER
+        self.surface = _STC.surface.HYPER.value
         self.surface_params[0] = vertex_curv
         self.surface_params[1] = kappa
         self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_conical(self, theta: float):
-        self.surface = _STC.surface.CONE
+        self.surface = _STC.surface.CONE.value
         self.surface_params[0] = theta
         self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_cylindrical(self, radius: float):
-        self.surface = _STC.surface.CYLINDER
+        self.surface = _STC.surface.CYLINDER.value
         self.surface_params[0] = 1./radius
         self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_toroid(self, rad_annulus: float, rad_ring: float):
-        self.surface = _STC.surface.TORUS
+        self.surface = _STC.surface.TORUS.value
         self.surface_params[0] = rad_annulus
         self.surface_params[1] = rad_ring
         self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
 
     # def surface_zernicke(self, file_path: str):
-    #     self.surface = _STC.surface.
+    #     self.surface = _STC.surface..value
     #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
     #     self.surface_file = file_path
     #     return True
 
     # def surface_polynomialrev(self, file_path: str):
-    #     self.surface = _STC.surface.
+    #     self.surface = _STC.surface..value
     #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
     #     self.surface_file = file_path
     #     return True
 
     # def surface_cubicspline(self, file_path: str):
-    #     self.surface = _STC.surface.
+    #     self.surface = _STC.surface..value
     #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
     #     self.surface_file = file_path
     #     return True
 
     # def surface_finiteelement(self, file_path: str):
-    #     self.surface = _STC.surface.
+    #     self.surface = _STC.surface..value
     #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
     #     self.surface_file = file_path
     #     return True
 
     # def surface_vshot(self, file_path: str):
-    #     self.surface = _STC.surface.
+    #     self.surface = _STC.surface..value
     #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
     #     self.surface_file = file_path
     #     return True
@@ -478,32 +478,32 @@ class _Element:
     ######################
     
     def aperture_circle(self, diameter: float):
-        self.aperture = _STC.aperture.CIRCLE
+        self.aperture = _STC.aperture.CIRCLE.value
         self.aperture_params[0] = diameter
         self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def aperture_hexagon(self, diameter: float):
-        self.aperture = _STC.aperture.HEXAGON
+        self.aperture = _STC.aperture.HEXAGON.value
         self.aperture_params[0] = diameter
         self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def aperture_triangle(self, diameter: float):
-        self.aperture = _STC.aperture.EQUILATERAL_TRIANGLE
+        self.aperture = _STC.aperture.EQUILATERAL_TRIANGLE.value
         self.aperture_params[0] = diameter
         self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def aperture_rectangle(self, length_x: float, length_y: float):
-        self.aperture = _STC.aperture.RECTANGLE
+        self.aperture = _STC.aperture.RECTANGLE.value
         self.aperture_params[0] = length_x
         self.aperture_params[1] = length_y
         self.aperture_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
     
     def aperture_annulus(self, r_inner: float, r_outer: float, theta: float):
-        self.aperture = _STC.aperture.ANNULUS
+        self.aperture = _STC.aperture.ANNULUS.value
         self.aperture_params[0] = r_inner
         self.aperture_params[1] = r_outer
         self.aperture_params[2] = theta
@@ -511,7 +511,7 @@ class _Element:
         return True
 
     def aperture_singleax_curve(self, x1: float, x2: float, L: float):
-        self.aperture = _STC.aperture.SINGLE_AXIS_CURVATURE_SECTION
+        self.aperture = _STC.aperture.SINGLE_AXIS_CURVATURE_SECTION.value
         self.aperture_params[0] = x1
         self.aperture_params[1] = x2
         self.aperture_params[2] = L
@@ -519,7 +519,7 @@ class _Element:
         return True
 
     def aperture_irr_triangle(self, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float):
-        self.aperture = _STC.aperture.IRREGULAR_TRIANGLE
+        self.aperture = _STC.aperture.IRREGULAR_TRIANGLE.value
         self.aperture_params[0] = x1
         self.aperture_params[1] = y1
         self.aperture_params[2] = x2
@@ -530,7 +530,7 @@ class _Element:
         return True
 
     def aperture_quadrilateral(self, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float):
-        self.aperture = _STC.aperture.IRREGULAR_QUADRILATERAL
+        self.aperture = _STC.aperture.IRREGULAR_QUADRILATERAL.value
         self.aperture_params[0] = x1
         self.aperture_params[1] = y1
         self.aperture_params[2] = x2

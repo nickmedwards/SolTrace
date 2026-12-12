@@ -9,7 +9,7 @@ just_fix_windows_console()
 
 from pysoltrace.api.dll import context, find_dll as _find_dll
 
-from pysoltrace import soltrace_constants as _STC, glue
+from pysoltrace import soltrace_constants as _STC, glue, glue_batch
 from pysoltrace.api.utils import check_return_code, st_function, STAPIv2Exception, STAPIv2Warning
 from pysoltrace.api.session_context import SessionContext
 from pysoltrace.api.runner import runner
@@ -43,11 +43,12 @@ class STAPIv2:
     def __init__(self, override_path: str = '', testing: bool = False, benchmarking: bool = False):
         dll_f = pathlib.Path(override_path).resolve() if len(override_path) else _find_dll()
         self.__pdll = glue.setup_dll(dll_f)
+        glue_batch.add_st_batch(self.__pdll)
 
         self.__session = SessionContext.create(self.__pdll,
                                                message_cb if not testing else testing_cb,
                                                dll_f.parent,
-                                               quiet=testing)
+                                               quiet = testing or benchmarking)
 
         pcxt = self.__session.pcxt
         self.parameters = parameters(self.__pdll, pcxt)

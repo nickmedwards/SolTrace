@@ -8,11 +8,11 @@
 // could upgrade by moving non macro stuff to internal _st_* functions and fetch 
 // full context at the beginning of the for loop
 
-STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
-							  void             **arguments, 
-							  st_uint_t        num_calls,
-                              st_uint_t        *fail_iteration,
-                              bool             verbose) noexcept
+STAPI_V2 st_return_t st_batch(st_context_v2_t        pcxt,
+							  const st_api_call_args *arguments, 
+							  st_uint_t              num_calls,
+                              st_uint_t              *fail_iteration,
+                              bool                   verbose) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_t {
     CONTEXT(pcxt);
@@ -23,13 +23,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
     for (int i = 0; i < num_calls; ++i) {
         // cast the generic void* argument pointer back to its real type
         // so we can inspect the tag and reach the right payload
-        st_api_call_args *call_args = (st_api_call_args*)arguments[i];
+        st_api_call_args call_args = arguments[i];
         
         if (verbose && cxt->p_cb) 
         {
             std::string msg = "batch call " + std::to_string(i);
             // TODO: magic_enum
-            cxt->p_cb(msg.data(), std::to_string(call_args->type).c_str());
+            cxt->p_cb(msg.data(), std::to_string(call_args.type).c_str());
         }
 
         // only meaningful if an error code / exception reached
@@ -39,98 +39,98 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
         
         // based on the type of call, cast the generic function pointer
         // to the specific function pointer and signature.
-        switch (call_args->type) {
+        switch (call_args.type) {
             case st_api_call::CALL_ST_SET_CALLBACK:
             {
                 code = st_set_callback(pcxt,
-                                       call_args->payload.set_callback_args.cb);
+                                       call_args.payload.set_callback_args.cb);
                 break;
             }
             case st_api_call::CALL_ST_READ_INPUT_JSON:
             {
                 code = st_read_input_json(pcxt,
-                                          call_args->payload.read_input_json_args.json);
+                                          call_args.payload.read_input_json_args.json);
                 break;
             }
             case st_api_call::CALL_ST_READ_INPUT_JSON_FILE:
             {
                 code = st_read_input_json_file(pcxt,
-                                               call_args->payload.read_input_json_file_args.filename);
+                                               call_args.payload.read_input_json_file_args.filename);
                 break;
             }
             case st_api_call::CALL_ST_SET_SIMULATION_PARAMETERS:
             {
                 code = st_set_simulation_parameters(pcxt,
-                                                    call_args->payload.set_simulation_parameters_args.params);
+                                                    call_args.payload.set_simulation_parameters_args.params);
                 break;
             }
             case st_api_call::CALL_ST_SIM_RAYS:
             {
                 code = st_sim_rays(pcxt,
-                                   call_args->payload.sim_rays_args.raycount,
-                                   call_args->payload.sim_rays_args.maxcount);
+                                   call_args.payload.sim_rays_args.raycount,
+                                   call_args.payload.sim_rays_args.maxcount);
                 break;
             }
             case st_api_call::CALL_ST_SIM_ERRORS:
             {
                 code = st_sim_errors(pcxt,
-                                     call_args->payload.sim_errors_args.include_sun_shape,
-                                     call_args->payload.sim_errors_args.include_optics);
+                                     call_args.payload.sim_errors_args.include_sun_shape,
+                                     call_args.payload.sim_errors_args.include_optics);
                 break;
             }
             case st_api_call::CALL_ST_SIM_LOCATION:
             {
                 code = st_sim_location(pcxt,
-                                       call_args->payload.sim_location_args.latitude,
-                                       call_args->payload.sim_location_args.longitude);
+                                       call_args.payload.sim_location_args.latitude,
+                                       call_args.payload.sim_location_args.longitude);
                 break;
             }
             case st_api_call::CALL_ST_SIM_TOLERANCE:
             {
                 code = st_sim_tolerance(pcxt,
-                                        call_args->payload.sim_tolerance_args.tolerance);
+                                        call_args.payload.sim_tolerance_args.tolerance);
                 break;
             }
             case st_api_call::CALL_ST_SIM_SEED:
             {
                 code = st_sim_seed(pcxt,
-                                   call_args->payload.sim_seed_args.seed);
+                                   call_args.payload.sim_seed_args.seed);
                 break;
             }
             case st_api_call::CALL_ST_GET_SIMULATION_PARAMETERS:
             {
                 code = st_get_simulation_parameters(pcxt,
-                                                    call_args->payload.get_simulation_parameters_args.params);
+                                                    call_args.payload.get_simulation_parameters_args.params);
                 break;
             }
             case st_api_call::CALL_ST_NUM_OPTICS:
             {
                 code = st_num_optics(pcxt,
-                                     call_args->payload.num_optics_args.num_optics);
+                                     call_args.payload.num_optics_args.num_optics);
                 break;
             }
             case st_api_call::CALL_ST_ADD_OPTICAL_PROPERTIES_SET:
             {
                 code = st_add_optical_properties_set(pcxt,
-                                                     call_args->payload.add_optical_properties_set_args.opt_set,
-                                                     call_args->payload.add_optical_properties_set_args.front,
-                                                     call_args->payload.add_optical_properties_set_args.back,
-                                                     call_args->payload.add_optical_properties_set_args.optic_id);
+                                                     call_args.payload.add_optical_properties_set_args.opt_set,
+                                                     call_args.payload.add_optical_properties_set_args.front,
+                                                     call_args.payload.add_optical_properties_set_args.back,
+                                                     call_args.payload.add_optical_properties_set_args.optic_id);
                 break;
             }
             case st_api_call::CALL_ST_GET_OPTICAL_PROPERTIES_SET:
             {
                 code = st_get_optical_properties_set(pcxt,
-                                                     call_args->payload.get_optical_properties_set_args.optic_id,
-                                                     call_args->payload.get_optical_properties_set_args.opt_set,
-                                                     call_args->payload.get_optical_properties_set_args.front,
-                                                     call_args->payload.get_optical_properties_set_args.back);
+                                                     call_args.payload.get_optical_properties_set_args.optic_id,
+                                                     call_args.payload.get_optical_properties_set_args.opt_set,
+                                                     call_args.payload.get_optical_properties_set_args.front,
+                                                     call_args.payload.get_optical_properties_set_args.back);
                 break;
             }
             case st_api_call::CALL_ST_DELETE_OPTIC:
             {
                 code = st_delete_optic(pcxt,
-                                       call_args->payload.delete_optic_args.idx);
+                                       call_args.payload.delete_optic_args.idx);
                 break;
             }
             case st_api_call::CALL_ST_CLEAR_OPTICS:
@@ -141,38 +141,38 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
             case st_api_call::CALL_ST_NUM_ELEMENTS:
             {
                 code = st_num_elements(pcxt,
-                                       call_args->payload.num_elements_args.num_elements);
+                                       call_args.payload.num_elements_args.num_elements);
                 break;
             }
             case st_api_call::CALL_ST_ADD_ELEMENT:
             {
                 code = st_add_element(pcxt,
-                                      call_args->payload.add_element_args.args,
-                                      call_args->payload.add_element_args.opt_id,
-                                      call_args->payload.add_element_args.geom,
-                                      call_args->payload.add_element_args.element_id);
+                                      call_args.payload.add_element_args.args,
+                                      call_args.payload.add_element_args.opt_id,
+                                      call_args.payload.add_element_args.geom,
+                                      call_args.payload.add_element_args.element_id);
                 break;
             }
             case st_api_call::CALL_ST_GET_ELEMENT:
             {
                 code = st_get_element(pcxt,
-                                      call_args->payload.get_element_args.element_id,
-                                      call_args->payload.get_element_args.args,
-                                      call_args->payload.get_element_args.opt_id,
-                                      call_args->payload.get_element_args.geom);
+                                      call_args.payload.get_element_args.element_id,
+                                      call_args.payload.get_element_args.args,
+                                      call_args.payload.get_element_args.opt_id,
+                                      call_args.payload.get_element_args.geom);
                 break;
             }
             case st_api_call::CALL_ST_GET_ELEMENT_AREA:
             {
                 code = st_get_element_area(pcxt,
-                                           call_args->payload.get_element_area_args.idx,
-                                           call_args->payload.get_element_area_args.area);
+                                           call_args.payload.get_element_area_args.idx,
+                                           call_args.payload.get_element_area_args.area);
                 break;
             }
             case st_api_call::CALL_ST_DELETE_ELEMENT:
             {
                 code = st_delete_element(pcxt,
-                                         call_args->payload.delete_element_args.idx);
+                                         call_args.payload.delete_element_args.idx);
                 break;
             }
             case st_api_call::CALL_ST_CLEAR_ELEMENTS:
@@ -183,179 +183,179 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
             case st_api_call::CALL_ST_ELEMENT_ENABLED:
             {
                 code = st_element_enabled(pcxt,
-                                          call_args->payload.element_enabled_args.idx,
-                                          call_args->payload.element_enabled_args.enabled_flag);
+                                          call_args.payload.element_enabled_args.idx,
+                                          call_args.payload.element_enabled_args.enabled_flag);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_VIRTUAL:
             {
                 code = st_element_virtual(pcxt,
-                                          call_args->payload.element_virtual_args.idx,
-                                          call_args->payload.element_virtual_args.virtual_flag);
+                                          call_args.payload.element_virtual_args.idx,
+                                          call_args.payload.element_virtual_args.virtual_flag);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_XYZ:
             {
                 code = st_element_xyz(pcxt,
-                                      call_args->payload.element_xyz_args.idx,
-                                      call_args->payload.element_xyz_args.x,
-                                      call_args->payload.element_xyz_args.y,
-                                      call_args->payload.element_xyz_args.z);
+                                      call_args.payload.element_xyz_args.idx,
+                                      call_args.payload.element_xyz_args.x,
+                                      call_args.payload.element_xyz_args.y,
+                                      call_args.payload.element_xyz_args.z);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_AIM:
             {
                 code = st_element_aim(pcxt,
-                                      call_args->payload.element_aim_args.idx,
-                                      call_args->payload.element_aim_args.ax,
-                                      call_args->payload.element_aim_args.ay,
-                                      call_args->payload.element_aim_args.az);
+                                      call_args.payload.element_aim_args.idx,
+                                      call_args.payload.element_aim_args.ax,
+                                      call_args.payload.element_aim_args.ay,
+                                      call_args.payload.element_aim_args.az);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_ZROT:
             {
                 code = st_element_zrot(pcxt,
-                                       call_args->payload.element_zrot_args.idx,
-                                       call_args->payload.element_zrot_args.zrot);
+                                       call_args.payload.element_zrot_args.idx,
+                                       call_args.payload.element_zrot_args.zrot);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_APERTURE:
             {
                 code = st_element_aperture(pcxt,
-                                           call_args->payload.element_aperture_args.idx,
-                                           call_args->payload.element_aperture_args.ap,
-                                           call_args->payload.element_aperture_args.params);
+                                           call_args.payload.element_aperture_args.idx,
+                                           call_args.payload.element_aperture_args.ap,
+                                           call_args.payload.element_aperture_args.params);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_SURFACE:
             {
                 code = st_element_surface(pcxt,
-                                          call_args->payload.element_surface_args.idx,
-                                          call_args->payload.element_surface_args.surf,
-                                          call_args->payload.element_surface_args.params);
+                                          call_args.payload.element_surface_args.idx,
+                                          call_args.payload.element_surface_args.surf,
+                                          call_args.payload.element_surface_args.params);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_GEOMETRY:
             {
                 code = st_element_geometry(pcxt,
-                                           call_args->payload.element_geometry_args.idx,
-                                           call_args->payload.element_geometry_args.geom);
+                                           call_args.payload.element_geometry_args.idx,
+                                           call_args.payload.element_geometry_args.geom);
                 break;
             }
             case st_api_call::CALL_ST_GET_APERTURE_AREA:
             {
                 code = st_get_aperture_area(pcxt,
-                                            call_args->payload.get_aperture_area_args.geom,
-                                            call_args->payload.get_aperture_area_args.area);
+                                            call_args.payload.get_aperture_area_args.geom,
+                                            call_args.payload.get_aperture_area_args.area);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_OPTIC:
             {
                 code = st_element_optic(pcxt,
-                                        call_args->payload.element_optic_args.idx,
-                                        call_args->payload.element_optic_args.opt_id);
+                                        call_args.payload.element_optic_args.idx,
+                                        call_args.payload.element_optic_args.opt_id);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENT_GROUP:
             {
                 code = st_element_group(pcxt,
-                                        call_args->payload.element_group_args.idx,
-                                        call_args->payload.element_group_args.group);
+                                        call_args.payload.element_group_args.idx,
+                                        call_args.payload.element_group_args.group);
                 break;
             }
             case st_api_call::CALL_ST_ADD_SUN:
             {
                 code = st_add_sun(pcxt,
-                                  call_args->payload.add_sun_args.args,
-                                  call_args->payload.add_sun_args.angle,
-                                  call_args->payload.add_sun_args.intensity);
+                                  call_args.payload.add_sun_args.args,
+                                  call_args.payload.add_sun_args.angle,
+                                  call_args.payload.add_sun_args.intensity);
                 break;
             }
             case st_api_call::CALL_ST_GET_SUN:
             {
                 code = st_get_sun(pcxt,
-                                  call_args->payload.get_sun_args.args,
-                                  call_args->payload.get_sun_args.angle,
-                                  call_args->payload.get_sun_args.intensity,
-                                  call_args->payload.get_sun_args.npoints);
+                                  call_args.payload.get_sun_args.args,
+                                  call_args.payload.get_sun_args.angle,
+                                  call_args.payload.get_sun_args.intensity,
+                                  call_args.payload.get_sun_args.npoints);
                 break;
             }
             case st_api_call::CALL_ST_SUN_SHAPE:
             {
                 code = st_sun_shape(pcxt,
-                                    call_args->payload.sun_shape_args.shape,
-                                    call_args->payload.sun_shape_args.sigma_halfwidth_csr);
+                                    call_args.payload.sun_shape_args.shape,
+                                    call_args.payload.sun_shape_args.sigma_halfwidth_csr);
                 break;
             }
             case st_api_call::CALL_ST_SUN_XYZ:
             {
                 code = st_sun_xyz(pcxt,
-                                  call_args->payload.sun_xyz_args.x,
-                                  call_args->payload.sun_xyz_args.y,
-                                  call_args->payload.sun_xyz_args.z);
+                                  call_args.payload.sun_xyz_args.x,
+                                  call_args.payload.sun_xyz_args.y,
+                                  call_args.payload.sun_xyz_args.z);
                 break;
             }
             case st_api_call::CALL_ST_SUN_POSITION:
             {
                 code = st_sun_position(pcxt,
-                                       call_args->payload.sun_position_args.lat,
-                                       call_args->payload.sun_position_args.day,
-                                       call_args->payload.sun_position_args.hour,
-                                       call_args->payload.sun_position_args.x,
-                                       call_args->payload.sun_position_args.y,
-                                       call_args->payload.sun_position_args.z);
+                                       call_args.payload.sun_position_args.lat,
+                                       call_args.payload.sun_position_args.day,
+                                       call_args.payload.sun_position_args.hour,
+                                       call_args.payload.sun_position_args.x,
+                                       call_args.payload.sun_position_args.y,
+                                       call_args.payload.sun_position_args.z);
                 break;
             }
             case st_api_call::CALL_ST_SUN_USERDATA:
             {
                 code = st_sun_userdata(pcxt,
-                                       call_args->payload.sun_userdata_args.npoints,
-                                       call_args->payload.sun_userdata_args.angle,
-                                       call_args->payload.sun_userdata_args.intensity);
+                                       call_args.payload.sun_userdata_args.npoints,
+                                       call_args.payload.sun_userdata_args.angle,
+                                       call_args.payload.sun_userdata_args.intensity);
                 break;
             }
             case st_api_call::CALL_ST_GET_SUN_AZ_ZEN:
             {
                 code = st_get_sun_az_zen(pcxt,
-                                         call_args->payload.get_sun_az_zen_args.calc,
-                                         call_args->payload.get_sun_az_zen_args.loc,
-                                         call_args->payload.get_sun_az_zen_args.dt,
-                                         call_args->payload.get_sun_az_zen_args.azimuth,
-                                         call_args->payload.get_sun_az_zen_args.zenith);
+                                         call_args.payload.get_sun_az_zen_args.calc,
+                                         call_args.payload.get_sun_az_zen_args.loc,
+                                         call_args.payload.get_sun_az_zen_args.dt,
+                                         call_args.payload.get_sun_az_zen_args.azimuth,
+                                         call_args.payload.get_sun_az_zen_args.zenith);
                 break;
             }
             case st_api_call::CALL_ST_GET_SUN_AZ_EL:
             {
                 code = st_get_sun_az_el(pcxt,
-                                        call_args->payload.get_sun_az_el_args.calc,
-                                        call_args->payload.get_sun_az_el_args.loc,
-                                        call_args->payload.get_sun_az_el_args.dt,
-                                        call_args->payload.get_sun_az_el_args.azimuth,
-                                        call_args->payload.get_sun_az_el_args.elevation);
+                                        call_args.payload.get_sun_az_el_args.calc,
+                                        call_args.payload.get_sun_az_el_args.loc,
+                                        call_args.payload.get_sun_az_el_args.dt,
+                                        call_args.payload.get_sun_az_el_args.azimuth,
+                                        call_args.payload.get_sun_az_el_args.elevation);
                 break;
             }
             case st_api_call::CALL_ST_GET_SUN_VECTOR:
             {
                 code = st_get_sun_vector(pcxt,
-                                         call_args->payload.get_sun_vector_args.calc,
-                                         call_args->payload.get_sun_vector_args.loc,
-                                         call_args->payload.get_sun_vector_args.dt,
-                                         call_args->payload.get_sun_vector_args.sun_x,
-                                         call_args->payload.get_sun_vector_args.sun_y,
-                                         call_args->payload.get_sun_vector_args.sun_z);
+                                         call_args.payload.get_sun_vector_args.calc,
+                                         call_args.payload.get_sun_vector_args.loc,
+                                         call_args.payload.get_sun_vector_args.dt,
+                                         call_args.payload.get_sun_vector_args.sun_x,
+                                         call_args.payload.get_sun_vector_args.sun_y,
+                                         call_args.payload.get_sun_vector_args.sun_z);
                 break;
             }
             case st_api_call::CALL_ST_EXPORT_JSON_FILE:
             {
                 code = st_export_json_file(pcxt,
-                                           call_args->payload.export_json_file_args.filename);
+                                           call_args.payload.export_json_file_args.filename);
                 break;
             }
             case st_api_call::CALL_ST_SIM_SETUP:
             {
                 code = st_sim_setup(pcxt,
-                                    call_args->payload.sim_setup_args.runner_type,
-                                    call_args->payload.sim_setup_args.config);
+                                    call_args.payload.sim_setup_args.runner_type,
+                                    call_args.payload.sim_setup_args.config);
                 break;
             }
             case st_api_call::CALL_ST_SIM_RUN_V2:
@@ -366,95 +366,95 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
             case st_api_call::CALL_ST_SIM_REPORT:
             {
                 code = st_sim_report(pcxt,
-                                     call_args->payload.sim_report_args.level);
+                                     call_args.payload.sim_report_args.level);
                 break;
             }
             case st_api_call::CALL_ST_WRITE_RESULTS_CSV:
             {
                 code = st_write_results_csv(pcxt,
-                                            call_args->payload.write_results_csv_args.filename,
-                                            call_args->payload.write_results_csv_args.precision);
+                                            call_args.payload.write_results_csv_args.filename,
+                                            call_args.payload.write_results_csv_args.precision);
                 break;
             }
             case st_api_call::CALL_ST_WRITE_GROUP_RESULTS_JSON:
             {
                 code = st_write_group_results_json(pcxt,
-                                                   call_args->payload.write_group_results_json_args.filename,
-                                                   call_args->payload.write_group_results_json_args.precision,
-                                                   call_args->payload.write_group_results_json_args.indent);
+                                                   call_args.payload.write_group_results_json_args.filename,
+                                                   call_args.payload.write_group_results_json_args.precision,
+                                                   call_args.payload.write_group_results_json_args.indent);
                 break;
             }
             case st_api_call::CALL_ST_NUM_INTERSECTIONS:
             {
                 code = st_num_intersections(pcxt,
-                                            call_args->payload.num_intersections_args.num_intersections);
+                                            call_args.payload.num_intersections_args.num_intersections);
                 break;
             }
             case st_api_call::CALL_ST_LOCATIONS:
             {
                 code = st_locations(pcxt,
-                                    call_args->payload.locations_args.loc_x,
-                                    call_args->payload.locations_args.loc_y,
-                                    call_args->payload.locations_args.loc_z,
-                                    call_args->payload.locations_args.capacity);
+                                    call_args.payload.locations_args.loc_x,
+                                    call_args.payload.locations_args.loc_y,
+                                    call_args.payload.locations_args.loc_z,
+                                    call_args.payload.locations_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_COSINES:
             {
                 code = st_cosines(pcxt,
-                                  call_args->payload.cosines_args.cos_x,
-                                  call_args->payload.cosines_args.cos_y,
-                                  call_args->payload.cosines_args.cos_z,
-                                  call_args->payload.cosines_args.capacity);
+                                  call_args.payload.cosines_args.cos_x,
+                                  call_args.payload.cosines_args.cos_y,
+                                  call_args.payload.cosines_args.cos_z,
+                                  call_args.payload.cosines_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_ELEMENTMAP:
             {
                 code = st_elementmap(pcxt,
-                                     call_args->payload.elementmap_args.element_map,
-                                     call_args->payload.elementmap_args.capacity);
+                                     call_args.payload.elementmap_args.element_map,
+                                     call_args.payload.elementmap_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_STAGEMAP:
             {
                 code = st_stagemap(pcxt,
-                                   call_args->payload.stagemap_args.stage_map,
-                                   call_args->payload.stagemap_args.capacity);
+                                   call_args.payload.stagemap_args.stage_map,
+                                   call_args.payload.stagemap_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_RAYNUMBERS:
             {
                 code = st_raynumbers(pcxt,
-                                     call_args->payload.raynumbers_args.ray_numbers,
-                                     call_args->payload.raynumbers_args.capacity);
+                                     call_args.payload.raynumbers_args.ray_numbers,
+                                     call_args.payload.raynumbers_args.capacity);
                 break;
             }
             case st_api_call::CALL_ST_SUN_STATS:
             {
                 code = st_sun_stats(pcxt,
-                                    call_args->payload.sun_stats_args.width,
-                                    call_args->payload.sun_stats_args.height,
-                                    call_args->payload.sun_stats_args.area,
-                                    call_args->payload.sun_stats_args.nsunrays);
+                                    call_args.payload.sun_stats_args.width,
+                                    call_args.payload.sun_stats_args.height,
+                                    call_args.payload.sun_stats_args.area,
+                                    call_args.payload.sun_stats_args.nsunrays);
                 break;
             }
             case st_api_call::CALL_ST_GET_RESULTS_DATA:
             {
                 code = st_get_results_data(pcxt,
-                                           call_args->payload.get_results_data_args.data);
+                                           call_args.payload.get_results_data_args.data);
                 break;
             }
             case st_api_call::CALL_ST_NUM_GROUPS:
             {
                 code = st_num_groups(pcxt,
-                                     call_args->payload.num_groups_args.num_groups);
+                                     call_args.payload.num_groups_args.num_groups);
                 break;
             }
             case st_api_call::CALL_ST_GET_GROUPED_RESULTS_DATA:
             {
                 code = st_get_grouped_results_data(pcxt,
-                                                   call_args->payload.get_grouped_results_data_args.data,
-                                                   call_args->payload.get_grouped_results_data_args.capacity);
+                                                   call_args.payload.get_grouped_results_data_args.data,
+                                                   call_args.payload.get_grouped_results_data_args.capacity);
                 break;
             }
 

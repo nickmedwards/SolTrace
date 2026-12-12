@@ -188,11 +188,11 @@ typedef struct st_api_call_args {
 /* loop, based on the st_api_call tag carried in st_api_call_args.    */
 /* Error codes break the loop, and warning codes are ignored.         */
 /* ------------------------------------------------------------------ */
-STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
-							  void 			   **arguments,
-							  st_uint_t  	   count,
-                              st_uint_t		   *fail_iteration,
-                              bool 			   verbose) noexcept;
+STAPI_V2 st_return_t st_batch(st_context_v2_t        pcxt,
+							  const st_api_call_args *arguments, 
+							  st_uint_t              num_calls,
+                              st_uint_t              *fail_iteration,
+                              bool                   verbose) noexcept;
 
 #ifdef __cplusplus
 } /* extern "C" */
@@ -209,11 +209,11 @@ BATCH_CPP_HEADER = """// ***NOTE***: the code below the following line is genera
 // could upgrade by moving non macro stuff to internal _st_* functions and fetch 
 // full context at the beginning of the for loop
 
-STAPI_V2 st_return_t st_batch(st_context_v2_t  pcxt,
-							  void             **arguments, 
-							  st_uint_t        num_calls,
-                              st_uint_t        *fail_iteration,
-                              bool             verbose) noexcept
+STAPI_V2 st_return_t st_batch(st_context_v2_t        pcxt,
+							  const st_api_call_args *arguments, 
+							  st_uint_t              num_calls,
+                              st_uint_t              *fail_iteration,
+                              bool                   verbose) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_t {
     CONTEXT(pcxt);
@@ -224,13 +224,13 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
     for (int i = 0; i < num_calls; ++i) {
         // cast the generic void* argument pointer back to its real type
         // so we can inspect the tag and reach the right payload
-        st_api_call_args *call_args = (st_api_call_args*)arguments[i];
+        st_api_call_args call_args = arguments[i];
         
         if (verbose && cxt->p_cb) 
         {
             std::string msg = "batch call " + std::to_string(i);
             // TODO: magic_enum
-            cxt->p_cb(msg.data(), std::to_string(call_args->type).c_str());
+            cxt->p_cb(msg.data(), std::to_string(call_args.type).c_str());
         }
 
         // only meaningful if an error code / exception reached
@@ -240,7 +240,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_batch", [&]() -> st_return_
         
         // based on the type of call, cast the generic function pointer
         // to the specific function pointer and signature.
-        switch (call_args->type) {
+        switch (call_args.type) {
 """
 
 BATCH_CPP_FOOTER = """
@@ -327,6 +327,13 @@ GLUE_BATCH_PY_FOOTER = f"""class st_api_call_args(ctypes.Structure):
         ("type",    ctypes.c_uint32),
     ]
 
+def add_st_batch(pdll: ctypes.CDLL):
+    pdll.st_batch.restype  = st_return_t
+    pdll.st_batch.argtypes = [ctypes.c_void_p,
+                              ctypes.POINTER(st_api_call_args),   # or ctypes.c_void_p
+                              ctypes.c_uint32,
+                              ctypes.POINTER(st_uint_t),
+                              ctypes.c_bool]
 """
 
 ######################################################
@@ -741,7 +748,7 @@ def glue_batch_switch(func: func_def) -> str:
     if len(func.py_def) > 1:
         pad = len(call_line)
         rt += call_line + 'pcxt,\n'
-        add_to_case = lambda member: f'{" " * pad}call_args->payload.{func.union_name}.{member}'
+        add_to_case = lambda member: f'{" " * pad}call_args.payload.{func.union_name}.{member}'
 
         for i, t in enumerate(func.py_def[1:]):
             rt += add_to_case(t.name)
@@ -812,14 +819,14 @@ if __name__ == '__main__':
                    match.start(),
                    cxt)
 
-    # add batch function
-    batch_match = _STAPI_V2_FUNC_RE.search(BATCH_H_FOOTER)
-    batch_clean_args = clean_stapi_v2_args(batch_match.group('args'))
-    track_func(batch_match.group('func'),
-               batch_clean_args,
-               batch_match.group('args'),
-               int(1e63),
-               cxt)
+    # # add batch function
+    # batch_match = _STAPI_V2_FUNC_RE.search(BATCH_H_FOOTER)
+    # batch_clean_args = clean_stapi_v2_args(batch_match.group('args'))
+    # track_func(batch_match.group('func'),
+    #            batch_clean_args,
+    #            batch_match.group('args'),
+    #            int(1e63),
+    #            cxt)
 
     _to_list = lambda _dict: [v for v in _dict.values()]
     _defined_things = sorted([*_to_list(cxt.typedefs),
@@ -828,12 +835,9 @@ if __name__ == '__main__':
                              key = lambda item: item.start)
     _sorted_funcs = sorted([*_to_list(cxt.funcs)], key = lambda item: item.start)
 
-    # for _f in _sorted_funcs:
-    #     if 'st_element_' in _f.name:
-    #         print()
-    #         print(_f)
-    #     if not _f.resolved:
-    #         print(_f)
+    for _f in _sorted_funcs:
+        if not _f.resolved:
+            print(_f)
     ###################
     # writing batch.h #
     ###################

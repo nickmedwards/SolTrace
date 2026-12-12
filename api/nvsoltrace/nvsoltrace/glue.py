@@ -46,7 +46,7 @@ class st_return_code(IntEnum):
     RUNNER_NOT_READY_TO_RUN                      = 14
     RUNNER_NOT_READY_TO_REPORT                   = 15
     RESULT_NOT_REPORTED                          = 16
-    RESULT_CAPACITY_TOO_SMALL                      = 17
+    RESULT_CAPACITY_TOO_SMALL                    = 17
     EXCEPTION                                    = 18
     UKNOWN_BATCH_API_CALL_FAILURE                = 19
     BAD_ALLOCATION                               = 20
@@ -559,13 +559,6 @@ def setup_dll(path: str = '') -> ctypes.CDLL:
     pdll.st_get_grouped_results_data.argtypes = [ctypes.c_void_p,
                                                  ctypes.POINTER(args_group_result),
                                                  ctypes.c_size_t]
-
-    pdll.st_batch.restype  = st_return_t
-    pdll.st_batch.argtypes = [ctypes.c_void_p,
-                              ctypes.POINTER(ctypes.POINTER(None)),
-                              ctypes.c_uint32,
-                              ctypes.POINTER(st_uint_t),
-                              ctypes.c_bool]
 
     return pdll
 

@@ -560,12 +560,5 @@ def setup_dll(path: str = '') -> ctypes.CDLL:
                                                  ctypes.POINTER(args_group_result),
                                                  ctypes.c_size_t]
 
-    pdll.st_batch.restype  = st_return_t
-    pdll.st_batch.argtypes = [ctypes.c_void_p,
-                              ctypes.POINTER(ctypes.POINTER(None)),
-                              ctypes.c_uint32,
-                              ctypes.POINTER(st_uint_t),
-                              ctypes.c_bool]
-
     return pdll
 
