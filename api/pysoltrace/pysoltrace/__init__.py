@@ -33,7 +33,7 @@ from pysoltrace.api import api, STAPIv2Exception, STAPIv2Warning # soltrace_cons
 
 from pysoltrace.legacy import legacy as PySolTrace # api, soltrace_json, math_utils, Point
 
-from pysoltrace import cst_templates as cst # PySolTrace
+# from pysoltrace import cst_templates as cst # PySolTrace
 
 __all__ = [
     'BACKEND',
@@ -50,7 +50,7 @@ __all__ = [
     'api',
     'STAPIv2Exception',
     'STAPIv2Warning',
-    'cst'
+    # 'cst'
 ]
 
 """
