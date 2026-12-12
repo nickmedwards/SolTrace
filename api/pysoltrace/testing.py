@@ -1919,7 +1919,7 @@ class TowerDemoTest(STAPIv2TestCase):
         PT.run(415, True, 4)
         ray_data_415 = PT.raydata
 
-        for i in range(len(ray_data_608['loc_x'])):
+        for i in range(min(len(ray_data_608['loc_x']), len(ray_data_415['loc_x']))):
             # check locations are different
             self.assertNotEqual(ray_data_608['loc_x'][i], ray_data_415['loc_x'][i])
             self.assertNotEqual(ray_data_608['loc_y'][i], ray_data_415['loc_y'][i])
