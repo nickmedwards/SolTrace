@@ -16,10 +16,10 @@ class glue_type(IntEnum):
     NVSOLTRACE = 1
 
 try:
-    from nvsoltrace import glue, glue_batch
+    from nvsoltrace import glue
     BACKEND = glue_type.NVSOLTRACE
 except (ImportError, ModuleNotFoundError, OSError):
-    from pysoltrace import glue, glue_batch
+    from pysoltrace import glue
     BACKEND = glue_type.PYSOLTRACE
 
 # no outside of pysoltrace dependencies
@@ -38,7 +38,6 @@ from pysoltrace.legacy import legacy as PySolTrace # api, soltrace_json, math_ut
 __all__ = [
     'BACKEND',
     'glue',
-    'glue_batch',
     'glue_type',
     'found_in',
     'math_utils',
@@ -111,5 +110,4 @@ Get stages intersected (legacy)                    -> st_stagemap
 Get ray ids                                        -> st_raynumbers
 Get sun plane size and number of generated rays    -> st_sun_stats
 Get struct of results                              -> st_get_results_data
-Use an array to call API functions                 -> st_batch
 """

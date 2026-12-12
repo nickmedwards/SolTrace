@@ -48,17 +48,16 @@ class st_return_code(IntEnum):
     RESULT_NOT_REPORTED                          = 16
     RESULT_CAPACITY_TOO_SMALL                    = 17
     EXCEPTION                                    = 18
-    UKNOWN_BATCH_API_CALL_FAILURE                = 19
-    BAD_ALLOCATION                               = 20
-    UKNOWN_CPP_EXCEPTION                         = 21
-    WARNING_FELLBACK_FROM_EMBREE                 = 22
-    WARNING_FELLBACK_FROM_OPTIX                  = 23
-    WARNING_ARGUMENT_IGNORED_BY_RUNNER           = 24
-    WARNING_MAX_RAYS                             = 25
-    WARNING_SUN_SHAPE_IGNORED                    = 26
-    WARNING_GROUP_IGNORED                        = 27
-    WARNING_NOT_FOUND                            = 28
-    RETURN_COUNT                                 = 29
+    BAD_ALLOCATION                               = 19
+    UKNOWN_CPP_EXCEPTION                         = 20
+    WARNING_FELLBACK_FROM_EMBREE                 = 21
+    WARNING_FELLBACK_FROM_OPTIX                  = 22
+    WARNING_ARGUMENT_IGNORED_BY_RUNNER           = 23
+    WARNING_MAX_RAYS                             = 24
+    WARNING_SUN_SHAPE_IGNORED                    = 25
+    WARNING_GROUP_IGNORED                        = 26
+    WARNING_NOT_FOUND                            = 27
+    RETURN_COUNT                                 = 28
 
 class st_runner_type_t(IntEnum):
     NATIVE       = 0

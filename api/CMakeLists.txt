@@ -49,28 +49,12 @@ include_directories(
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-# not adding python files to this because they aren't source for api build
-set(GENERATED_CPP
-    "${CMAKE_CURRENT_SOURCE_DIR}/batch.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/batch.cpp")
-
 set(GLUE_FACTORY_ARGS "${CMAKE_CURRENT_SOURCE_DIR}/glue_factory.py")
 if(SOLTRACE_BUILD_OPTIX_SUPPORT)
     list(APPEND GLUE_FACTORY_ARGS -nv)
 endif()
 
-add_custom_command(
-    OUTPUT ${GENERATED_CPP}
-    COMMAND
-        ${Python3_EXECUTABLE}
-        ${GLUE_FACTORY_ARGS}
-    DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/stapi_v2.h"
-        "${CMAKE_CURRENT_SOURCE_DIR}/glue_factory.py"
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    COMMENT "Running glue_factory.py ..."
-    VERBATIM
-)
+
 set_source_files_properties(${GENERATED_CPP} PROPERTIES GENERATED TRUE)
 
 set(STAPI_SRC
@@ -82,7 +66,6 @@ set(STAPI_SRC
 	results.cpp
 	runner.cpp
 	sun.cpp
-	"${CMAKE_CURRENT_SOURCE_DIR}/batch.cpp"
     exception_guard.hpp
     utils.hpp
     ../coretrace/simulation_runner/simulation_runner.hpp
@@ -91,13 +74,11 @@ set(STAPI_SRC
 # Add header files for install
 set(STAPI_HEADERS
     stapi_v2.h
-    "${CMAKE_CURRENT_SOURCE_DIR}/batch.h"
 )
 
 # Add header files for IDE visibility
 set(STAPI_IDE_HEADERS
     stapi_v2.h
-    "${CMAKE_CURRENT_SOURCE_DIR}/batch.h"
     exception_guard.hpp
     utils.hpp
     ../coretrace/simulation_runner/simulation_runner.hpp
@@ -113,6 +94,21 @@ set_target_properties(stapi_v2
 		PREFIX ""
         POSITION_INDEPENDENT_CODE ON
 		)
+
+set(GLUE_STAMP "${CMAKE_CURRENT_BINARY_DIR}/glue_factory.stamp")
+
+add_custom_command(
+    OUTPUT ${GLUE_STAMP}
+    COMMAND
+        ${Python3_EXECUTABLE}
+        ${GLUE_FACTORY_ARGS}
+    DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/stapi_v2.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/glue_factory.py"
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Running glue_factory.py ..."
+    VERBATIM
+)
 
 # build options for optional runners
 if(SOLTRACE_BUILD_EMBREE_SUPPORT)

@@ -73,7 +73,6 @@ ST_RETURN_CODE_ERROR_MSG = {
     glue.st_return_code.RESULT_CAPACITY_TOO_SMALL:                    'Capacity too small to write all results.',
     glue.st_return_code.EXCEPTION:                                    'Exception raised. Check validity of the arguments passed to the '
                                                                        'function called or of the JSON against SolTrace schema version used.',
-    glue.st_return_code.UKNOWN_BATCH_API_CALL_FAILURE:                'Unknown batch call received.',
     glue.st_return_code.BAD_ALLOCATION:                               'Bad allocation.',
     glue.st_return_code.UKNOWN_CPP_EXCEPTION:                         'Unknown C++ exception.',
 }

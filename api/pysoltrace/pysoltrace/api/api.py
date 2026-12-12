@@ -9,13 +9,12 @@ just_fix_windows_console()
 
 from pysoltrace.api.dll import context, find_dll as _find_dll
 
-from pysoltrace import soltrace_constants as _STC, glue, glue_batch
+from pysoltrace import soltrace_constants as _STC, glue
 from pysoltrace.api.utils import check_return_code, st_function, STAPIv2Exception, STAPIv2Warning
 from pysoltrace.api.session_context import SessionContext
 from pysoltrace.api.runner import runner
 from pysoltrace.api.data import data
 from pysoltrace.api.parameters import parameters
-from pysoltrace.api.batch import batch
 from pysoltrace.api.result import result
 
 @ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p)
@@ -34,7 +33,6 @@ class STAPIv2:
                  'data',
                  'runner',
                  'result',
-                 'batch',
                  '__session',
                  '__pdll',
                  '__testing',
@@ -43,8 +41,7 @@ class STAPIv2:
     def __init__(self, override_path: str = '', testing: bool = False, benchmarking: bool = False):
         dll_f = pathlib.Path(override_path).resolve() if len(override_path) else _find_dll()
         self.__pdll = glue.setup_dll(dll_f)
-        glue_batch.add_st_batch(self.__pdll)
-
+        
         self.__session = SessionContext.create(self.__pdll,
                                                message_cb if not testing else testing_cb,
                                                dll_f.parent,
@@ -55,8 +52,7 @@ class STAPIv2:
         self.data       = data(self.__pdll, pcxt)
         self.runner     = runner(self.__pdll, pcxt)
         self.result     = result(self.__pdll, pcxt)
-        self.batch      = batch(self.__pdll, pcxt, self.result.num, self.result.groups.num)
-
+        
         self.__testing      = testing
         self.__benchmarking = benchmarking
 

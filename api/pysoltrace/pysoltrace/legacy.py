@@ -183,7 +183,7 @@ class _Optics:
         if onew != None: onew = new_optics
         else:            return new_optics
 
-    def Create(self, stapi: api, _do: bool = False):
+    def Create(self, stapi: api):
         opt_set = _STS.optical_properties_set(self.name.encode() if isinstance(self.name, str) else self.name, 
                                               self.front.refraction_real,
                                               self.back.refraction_real,
@@ -198,9 +198,8 @@ class _Optics:
                                                self.back.slope_error,
                                                self.back.spec_error,
                                                self.back.dist_type[0].encode() if isinstance(self.back.dist_type[0], str) else self.back.dist_type[0])
-        if _do: return stapi.data.optic.add(opt_set, front, back)
-        return stapi.batch.data.optic.add(opt_set, front, back)
-
+        return stapi.data.optic.add(opt_set, front, back)
+        
 #############
 # Sun class #
 #############
@@ -251,7 +250,7 @@ class _Sun:
         if snew != None: snew = new_sun
         else:            return new_sun
 
-    def Create(self, stapi: api, _do: bool = False):
+    def Create(self, stapi: api):
         npoints = len(self.user_intensity_table)
         args = _STS.sun(self.position.x,
                         self.position.y,
@@ -267,9 +266,8 @@ class _Sun:
             _angle     = list(cleaned[0])
             _intensity = list(cleaned[1])
 
-        if _do: return stapi.data.sun.add(args, _angle, _intensity)
-        return stapi.batch.data.sun.add(args, _angle, _intensity)
-    
+        return stapi.data.sun.add(args, _angle, _intensity)
+        
     def calc_sun_vector(self): pass # TODO: expose SolTrace::Data::SolarPositionCalculator
 
 #################
@@ -378,7 +376,7 @@ class _Element:
         if enew != None: enew = new_el
         else:            return new_el
 
-    def Create(self, stapi: api, unstager: Callable | None = None, _do: bool = False):
+    def Create(self, stapi: api, unstager: Callable | None = None):
         # TODO: unstage element position/aim
         el_args = _STS.element(unstager(self.position) if unstager else self.position,
                                unstager(self.aim) if unstager else self.aim,
@@ -390,9 +388,8 @@ class _Element:
                                   self.aperture.encode() if isinstance(self.aperture, str) else self.aperture,
                                   self.surface.encode() if isinstance(self.surface, str) else self.surface)
 
-        if _do: return stapi.data.element.add(el_args, self.optic.id, geom_args)
-        return stapi.batch.data.element.add(el_args, self.optic.id, geom_args)
-
+        return stapi.data.element.add(el_args, self.optic.id, geom_args)
+        
     #####################
     # Surface Functions #
     #####################
@@ -601,12 +598,9 @@ class _Stage:
     def __get_unstager(self) -> Callable | None:
         return math_utils.get_unstager(self.position, self.aim, 0)
 
-    def Create(self, stapi: api, _do: bool = False):
+    def Create(self, stapi: api):
         unstager = self.__get_unstager()
-        # calls = [el.Create(stapi, unstager) for el in self.elements]
-        # if _do: return stapi.batch(calls)
-        # return calls
-        return [el.Create(stapi, unstager, _do) for el in self.elements]
+        return [el.Create(stapi, unstager) for el in self.elements]
 
     def add_element(self, enew: _Element = None) -> _Element:
         enew    = _default_cls_arg(enew, _Element, self.id, None)
@@ -663,20 +657,19 @@ class legacy:
         if stnew != None: stnew = new_st
         else:             return new_st
 
-    def Create(self, seed: int, _do: bool = False):
+    def Create(self, seed: int):
+        self.stapi.parameters.rays(int(self.num_ray_hits),
+                                            int(self.max_rays_traced)),
+        self.stapi.parameters.errors(self.is_sunshape,
+                                            self.is_surface_errors),
+        self.stapi.parameters.seed(seed),
+        self.sun.Create(self.stapi),
         calls = [
-            self.stapi.batch.parameters.rays(int(self.num_ray_hits),
-                                             int(self.max_rays_traced)),
-            self.stapi.batch.parameters.errors(self.is_sunshape,
-                                               self.is_surface_errors),
-            self.stapi.batch.parameters.seed(seed),
-            self.sun.Create(self.stapi, _do),
-            *[op.Create(self.stapi, _do) for op in self.optics],
-            *[el.Create(self.stapi, None, _do) for el in self._elements]
+            *[op.Create(self.stapi) for op in self.optics],
+            *[el.Create(self.stapi, None) for el in self._elements]
         ]
-        for s in self.stages: calls.extend(s.Create(self.stapi, _do))
+        for s in self.stages: calls.extend(s.Create(self.stapi))
 
-        if _do: self.stapi.batch()
         return calls
     
     def add_optic(self, 
@@ -914,11 +907,9 @@ class legacy:
 
         sim_data_calls = self.Create(seed)
         config = _STS.runner_configuration(nthread, max_depth, as_power_tower)
-        self.stapi.batch.runner.setup(runner_type, config)
-        self.stapi.batch.runner.run()
-        self.stapi.batch.runner.report()
-
-        self.stapi.batch(verbose = not no_callback)
+        self.stapi.runner.setup(runner_type, config)
+        self.stapi.runner.run()
+        self.stapi.runner.report()
 
         self.get_ray_dataframe()
         self.get_sun_stats()
@@ -1033,7 +1024,6 @@ class legacy:
         if self.stapi == None: self.stapi = api(testing = self.testing)
 
         self.Create(random.randint(1,int(1e9)))
-        self.stapi.batch(verbose = False)
 
         self.stapi.data.json.dump(path)
     
