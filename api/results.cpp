@@ -44,21 +44,23 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_retu
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
 
-    uint_fast64_t n = 0;
+    uint_fast64_t n = number_of_interactions(result);
+    if (capacity < n)
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        
+
+    uint_fast64_t i = 0;
     glm::dvec3 loc;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
-        if (n >= capacity) 
-            return st_return_code::RESULT_CAPACITY_REACHED;
-        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
             loc = (*jt)->location;
-            loc_x[n] = loc[0];
-            loc_y[n] = loc[1];
-            loc_z[n] = loc[2];
-            ++n;
+            loc_x[i] = loc[0];
+            loc_y[i] = loc[1];
+            loc_z[i] = loc[2];
+            ++i;
         }
     }
 
@@ -81,21 +83,22 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
 
-    uint_fast64_t n = 0;
+    uint_fast64_t n = number_of_interactions(result);
+    if (capacity < n)
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        
+    uint_fast64_t i = 0;
     glm::dvec3 cosine;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
-        if (n >= capacity) 
-            return st_return_code::RESULT_CAPACITY_REACHED;
-        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
             cosine = (*jt)->direction;
-            cos_x[n] = cosine[0];
-            cos_y[n] = cosine[1];
-            cos_z[n] = cosine[2];
-            ++n;
+            cos_x[i] = cosine[0];
+            cos_y[i] = cosine[1];
+            cos_z[i] = cosine[2];
+            ++i;
         }
     }
 
@@ -115,17 +118,18 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_ret
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
 
-    uint_fast64_t n = 0;
+    uint_fast64_t n = number_of_interactions(result);
+    if (capacity < n)
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+        
+    uint_fast64_t i = 0;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
-        if (n >= capacity) 
-            return st_return_code::RESULT_CAPACITY_REACHED;
-        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
-            element_map[n] = (*jt)->element;
-            ++n;
+            element_map[i] = (*jt)->element;
+            ++i;
         }
     }
 
@@ -146,11 +150,12 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_stagemap",[&]() -> st_retur
         return st_return_code::RESULT_NOT_REPORTED;
 
     uint_fast64_t n = number_of_interactions(result);
+    if (capacity < n)
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+
     // deprecating stages return array of 0s
-    for (uint_fast64_t i = 0; i < n; ++i)
+    for (uint_fast64_t i = 0; (i < capacity) & (i < n); ++i)
     {
-        if (i >= capacity) 
-            return st_return_code::RESULT_CAPACITY_REACHED;
         stage_map[i] = 0;
     }
     return st_return_code::SUCCESS;
@@ -169,17 +174,18 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_raynumbers",[&]() -> st_ret
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
 
-    uint_fast64_t n = 0;
+    uint_fast64_t n = number_of_interactions(result);
+    if (capacity < n)
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+
+    uint_fast64_t i = 0;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
-        if (n >= capacity) 
-            return st_return_code::RESULT_CAPACITY_REACHED;
-        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
-            ray_numbers[n] = rec->id;
-            ++n;
+            ray_numbers[i] = rec->id;
+            ++i;
         }
     }
 
@@ -225,30 +231,31 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_results_data",[&]() -> 
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
 
-    uint_fast64_t n = 0;
+    uint_fast64_t n = number_of_interactions(result);
+    if (data->capacity < n)
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+
+    uint_fast64_t i = 0;
     glm::dvec3 loc;
     glm::dvec3 cosine;
     for (auto it = result->get_ray_record_iterator(); !result->is_at_end(it); ++it)
     {
-        if (n >= data->capacity) 
-            return st_return_code::RESULT_CAPACITY_REACHED;
-        
         ray_record_ptr rec = *it;
         for (auto jt = rec->get_interaction_record_iterator(); !rec->is_at_end(jt); ++jt)
         {
             loc = (*jt)->location;
             cosine = (*jt)->direction;
             
-            data->loc_x[n]       = loc[0];
-            data->loc_y[n]       = loc[1];
-            data->loc_z[n]       = loc[2];
-            data->cos_x[n]       = cosine[0];
-            data->cos_y[n]       = cosine[1];
-            data->cos_z[n]       = cosine[2];
-            data->element_map[n] = (*jt)->element;
-            data->stage_map[n]   = 0;
-            data->ray_numbers[n] = rec->id;
-            ++n;
+            data->loc_x[i]       = loc[0];
+            data->loc_y[i]       = loc[1];
+            data->loc_z[i]       = loc[2];
+            data->cos_x[i]       = cosine[0];
+            data->cos_y[i]       = cosine[1];
+            data->cos_z[i]       = cosine[2];
+            data->element_map[i] = (*jt)->element;
+            data->stage_map[i]   = 0;
+            data->ray_numbers[i] = rec->id;
+            ++i;
         }
     }
 
@@ -285,11 +292,11 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
         return st_return_code::RESULT_NOT_REPORTED;
 
     std::vector<GroupResult> groups = result->get_grouped_results();
+    if (capacity < groups.size())
+        return st_return_code::RESULT_CAPACITY_TOO_SMALL;
+
     for (size_t i = 0; i < groups.size(); ++i)
     {
-        if (i >= capacity)
-            return st_return_code::RESULT_CAPACITY_REACHED;
-            
         data[i].group_id              = groups[i].group_id;
         data[i].absorb_count          = groups[i].absorb_count;
         data[i].reflect_count         = groups[i].reflect_count;
@@ -303,9 +310,6 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[
         // same number of elements in _previous_group vectors as number of groups
         for (size_t j = 0; j < groups.size(); ++j)
         {
-            if (j >= capacity)
-                return st_return_code::RESULT_CAPACITY_REACHED;
-            
             data[i].absorb_previous_group[j]   = groups[i].absorb_previous_group[j];
             data[i].reflect_previous_group[j]  = groups[i].reflect_previous_group[j];
             data[i].transmit_previous_group[j] = groups[i].transmit_previous_group[j];

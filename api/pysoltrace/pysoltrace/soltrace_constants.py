@@ -70,7 +70,7 @@ ST_RETURN_CODE_ERROR_MSG = {
     glue.st_return_code.RUNNER_NOT_READY_TO_RUN:                      'SimulationRunner is not ready to run. Set up the SimulationRunner.',
     glue.st_return_code.RUNNER_NOT_READY_TO_REPORT:                   'SimulationRunner is not ready to report. Run the simulation.',
     glue.st_return_code.RESULT_NOT_REPORTED:                          'Reporting level does not include this information. Change to appropriate level.',
-    glue.st_return_code.RESULT_CAPACITY_REACHED:                      'Capacity reached before writing all results.',
+    glue.st_return_code.RESULT_CAPACITY_TOO_SMALL:                    'Capacity too small to write all results.',
     glue.st_return_code.EXCEPTION:                                    'Exception raised. Check validity of the arguments passed to the '
                                                                        'function called or of the JSON against SolTrace schema version used.',
     glue.st_return_code.UKNOWN_BATCH_API_CALL_FAILURE:                'Unknown batch call received.',

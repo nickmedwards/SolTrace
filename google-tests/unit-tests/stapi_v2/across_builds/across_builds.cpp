@@ -1592,7 +1592,7 @@ void call_stapi_v2_locations(st_context_v2_t  pcxt,
     double *loc_z = new double[num];
 
     ASSERT_EQ(st_locations(pcxt, loc_x, loc_y, loc_z, 0),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
 
     ASSERT_EQ(st_locations(pcxt, loc_x, loc_y, loc_z, num),
               st_return_code::SUCCESS);
@@ -1628,7 +1628,7 @@ void call_stapi_v2_cosines(st_context_v2_t  pcxt,
     double *cos_z = new double[num];
 
     ASSERT_EQ(st_cosines(pcxt, cos_x, cos_y, cos_z, 0),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
 
     ASSERT_EQ(st_cosines(pcxt, cos_x, cos_y, cos_z, num),
               st_return_code::SUCCESS);
@@ -1662,7 +1662,7 @@ void call_stapi_v2_elementmap(st_context_v2_t  pcxt,
     uint_fast64_t *els = new uint_fast64_t[num];
 
     ASSERT_EQ(st_elementmap(pcxt, els, 0),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
 
     ASSERT_EQ(st_elementmap(pcxt, els, num),
               st_return_code::SUCCESS);
@@ -1696,7 +1696,7 @@ void call_stapi_v2_stagemap(st_context_v2_t  pcxt,
     uint_fast64_t *stages = new uint_fast64_t[num];
 
     ASSERT_EQ(st_stagemap(pcxt, stages, 0),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
 
     ASSERT_EQ(st_stagemap(pcxt, stages, num),
               st_return_code::SUCCESS);
@@ -1729,7 +1729,7 @@ void call_stapi_v2_raynumbers(st_context_v2_t  pcxt,
     uint_fast64_t *raynumbers = new uint_fast64_t[num];
 
     ASSERT_EQ(st_raynumbers(pcxt, raynumbers, 0),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
 
     ASSERT_EQ(st_raynumbers(pcxt, raynumbers, num),
               st_return_code::SUCCESS);
@@ -1809,7 +1809,7 @@ void call_stapi_v2_get_results_data(st_context_v2_t  pcxt,
     data.capacity    = 0;
     
     ASSERT_EQ(st_get_results_data(pcxt, &data),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
     
     data.capacity = num;
     
@@ -1866,7 +1866,7 @@ void call_stapi_v2_get_grouped_results_data(st_context_v2_t  pcxt,
     }
     
     ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, 0),
-              st_return_code::RESULT_CAPACITY_REACHED);
+              st_return_code::RESULT_CAPACITY_TOO_SMALL);
     
     ASSERT_EQ(st_get_grouped_results_data(pcxt, dummy_data, num_groups),
               st_return_code::SUCCESS);

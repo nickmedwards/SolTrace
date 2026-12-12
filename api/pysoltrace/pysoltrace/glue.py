@@ -46,7 +46,7 @@ class st_return_code(IntEnum):
     RUNNER_NOT_READY_TO_RUN                      = 14
     RUNNER_NOT_READY_TO_REPORT                   = 15
     RESULT_NOT_REPORTED                          = 16
-    RESULT_CAPACITY_REACHED                      = 17
+    RESULT_CAPACITY_TOO_SMALL                    = 17
     EXCEPTION                                    = 18
     UKNOWN_BATCH_API_CALL_FAILURE                = 19
     BAD_ALLOCATION                               = 20
