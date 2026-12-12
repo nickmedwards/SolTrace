@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 from datetime import datetime
 
-from pysoltrace import api, soltrace_json as st_json, math_utils, Point, soltrace_structs as _STS, STAPIv2Warning
+from pysoltrace import api, soltrace_json as st_json, math_utils, Point, soltrace_structs as _STS, STAPIv2Warning, soltrace_constants as _STC
 
 _default_list_arg = lambda arg: arg if arg != None else []
 _default_cls_arg = lambda arg, default_cls, *args: arg if arg != None else default_cls(*args)
@@ -398,13 +398,13 @@ class _Element:
     #####################
     
     def surface_spherical(self, radius: float):
-        self.surface = 's'
+        self.surface = _STC.surface.SPHERE
         self.surface_params[0] = 1. / radius
         self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_parabolic(self, focal_len_x: float, focal_len_y: float):
-        self.surface = 'p'
+        self.surface = _STC.surface.PARABOLA
         # skipping conversion, 1. / (2. * focal_len), as it's 
         # calculated in SolTrace::Data::make_surface_from_type
         self.surface_params[0] = focal_len_x
@@ -413,97 +413,97 @@ class _Element:
         return True
     
     def surface_flat(self):
-        self.surface = 'f'
+        self.surface = _STC.surface.FLAT
         self.surface_params = [0. for _ in _Element.PARAM_RANGE]
         return True
     
     def surface_hypellip(self, vertex_curv: float, kappa: float):
-        self.surface = 'o'
+        self.surface = _STC.surface.HYPER
         self.surface_params[0] = vertex_curv
         self.surface_params[1] = kappa
         self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_conical(self, theta: float):
-        self.surface = 'c'
+        self.surface = _STC.surface.CONE
         self.surface_params[0] = theta
         self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_cylindrical(self, radius: float):
-        self.surface = 't'
+        self.surface = _STC.surface.CYLINDER
         self.surface_params[0] = 1./radius
         self.surface_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def surface_toroid(self, rad_annulus: float, rad_ring: float):
-        self.surface = 'd'
+        self.surface = _STC.surface.TORUS
         self.surface_params[0] = rad_annulus
         self.surface_params[1] = rad_ring
         self.surface_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
 
-    def surface_zernicke(self, file_path: str):
-        self.surface = 'm'
-        self.surface_params = [0. for _ in _Element.PARAM_RANGE]
-        self.surface_file = file_path
-        return True
+    # def surface_zernicke(self, file_path: str):
+    #     self.surface = _STC.surface.
+    #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
+    #     self.surface_file = file_path
+    #     return True
 
-    def surface_polynomialrev(self, file_path: str):
-        self.surface = 'r'
-        self.surface_params = [0. for _ in _Element.PARAM_RANGE]
-        self.surface_file = file_path
-        return True
+    # def surface_polynomialrev(self, file_path: str):
+    #     self.surface = _STC.surface.
+    #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
+    #     self.surface_file = file_path
+    #     return True
 
-    def surface_cubicspline(self, file_path: str):
-        self.surface = 'i'
-        self.surface_params = [0. for _ in _Element.PARAM_RANGE]
-        self.surface_file = file_path
-        return True
+    # def surface_cubicspline(self, file_path: str):
+    #     self.surface = _STC.surface.
+    #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
+    #     self.surface_file = file_path
+    #     return True
 
-    def surface_finiteelement(self, file_path: str):
-        self.surface = 'e'
-        self.surface_params = [0. for _ in _Element.PARAM_RANGE]
-        self.surface_file = file_path
-        return True
+    # def surface_finiteelement(self, file_path: str):
+    #     self.surface = _STC.surface.
+    #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
+    #     self.surface_file = file_path
+    #     return True
 
-    def surface_vshot(self, file_path: str):
-        self.surface = 'v'
-        self.surface_params = [0. for _ in _Element.PARAM_RANGE]
-        self.surface_file = file_path
-        return True
+    # def surface_vshot(self, file_path: str):
+    #     self.surface = _STC.surface.
+    #     self.surface_params = [0. for _ in _Element.PARAM_RANGE]
+    #     self.surface_file = file_path
+    #     return True
     
     ######################
     # Aperture Functions #
     ######################
     
     def aperture_circle(self, diameter: float):
-        self.aperture = 'c'
+        self.aperture = _STC.aperture.CIRCLE
         self.aperture_params[0] = diameter
         self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def aperture_hexagon(self, diameter: float):
-        self.aperture = 'h'
+        self.aperture = _STC.aperture.HEXAGON
         self.aperture_params[0] = diameter
         self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def aperture_triangle(self, diameter: float):
-        self.aperture = 't'
+        self.aperture = _STC.aperture.EQUILATERAL_TRIANGLE
         self.aperture_params[0] = diameter
         self.aperture_params[1:8] = [0., 0., 0., 0., 0., 0., 0.]
         return True
 
     def aperture_rectangle(self, length_x: float, length_y: float):
-        self.aperture = 'r'
+        self.aperture = _STC.aperture.RECTANGLE
         self.aperture_params[0] = length_x
         self.aperture_params[1] = length_y
         self.aperture_params[2:8] = [0., 0., 0., 0., 0., 0.]
         return True
     
     def aperture_annulus(self, r_inner: float, r_outer: float, theta: float):
-        self.aperture = 'a'
+        self.aperture = _STC.aperture.ANNULUS
         self.aperture_params[0] = r_inner
         self.aperture_params[1] = r_outer
         self.aperture_params[2] = theta
@@ -511,7 +511,7 @@ class _Element:
         return True
 
     def aperture_singleax_curve(self, x1: float, x2: float, L: float):
-        self.aperture = 'l'
+        self.aperture = _STC.aperture.SINGLE_AXIS_CURVATURE_SECTION
         self.aperture_params[0] = x1
         self.aperture_params[1] = x2
         self.aperture_params[2] = L
@@ -519,7 +519,7 @@ class _Element:
         return True
 
     def aperture_irr_triangle(self, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float):
-        self.aperture = 'i'
+        self.aperture = _STC.aperture.IRREGULAR_TRIANGLE
         self.aperture_params[0] = x1
         self.aperture_params[1] = y1
         self.aperture_params[2] = x2
@@ -530,7 +530,7 @@ class _Element:
         return True
 
     def aperture_quadrilateral(self, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float):
-        self.aperture = 'q'
+        self.aperture = _STC.aperture.IRREGULAR_QUADRILATERAL
         self.aperture_params[0] = x1
         self.aperture_params[1] = y1
         self.aperture_params[2] = x2
@@ -782,6 +782,94 @@ class legacy:
         self.sunstats['position'] = self.sun.position
 
         return self.sunstats
+    
+    def bin_rays(self, element, nx:int = 25, ny:int = 25, absorbed_only:bool = True):
+        # """
+        # Bins rays for plotting flux maps.
+
+        # Parameters
+        # ----------
+        # element : PySolTrace:Stage:Element
+        #     Reference to the element for which the plot will be generated
+        # nx : int (default 25)
+        #     Number of flux bins along the aperture x-coordinate
+        # ny : int (default 25)
+        #     Number of flux bins along the aperture y-coordinate
+        # absorbed_only : bool (default True)
+        #     Only include rays that are absorbed by the element, omitting reflected rays
+
+        # Returns
+        # ------------
+        # flux_map : numpy.Array(nx, ny)
+        #     Flux map of element
+        # """
+        # # Get a pandas dataframe with all of the ray data
+        df = self.raydata
+
+        if self.raydata.empty:
+            raise(RuntimeError("Flux plot not created: no ray data available"))
+
+        # Check if surface type is supported
+        if element.surface not in ['f', 't']:
+            raise(RuntimeError(f"Surface type {element.surface} is not supported for flux plot generation. Must be one of 'f', 't'."))
+
+        el_id = element.id+1
+        st_id = element.stage_id+1
+
+        dfr = df[df.stage==st_id]
+        if absorbed_only:
+            dfr = dfr[dfr.element==-el_id]  #absorbed rays
+        else:
+            dfr = dfr[(dfr.element==-el_id) & (dfr.element==el_id)]  #absorbed and reflected rays
+
+        dfr = dfr.copy()
+
+        # Compute the euler angles for the target element
+        eu_angles = self.util_calc_euler_angles(np.array(element.position.as_list()), np.array(element.aim.as_list()), element.zrot)
+        # Compute the transform matrix
+        transforms = self.util_calc_transforms(eu_angles)
+
+        # initialize
+        loc = dfr[['loc_x','loc_y','loc_z']].to_numpy()
+        e_pos = np.array(element.position.as_list())
+
+        pos_t = self.util_transform_to_local(loc, np.array([0,0,1]), e_pos, transforms['rreftoloc'])['posloc']
+        dfr['loc_xt'] = pos_t.T[0]
+        dfr['loc_yt'] = pos_t.T[1]
+        dfr['loc_zt'] = pos_t.T[2]
+
+        flux_st = np.zeros((ny,nx))
+        # handle mapping differently for each surface type
+        if element.surface == 'f':
+            # Flat
+            W,H = element.aperture_params[0:2]
+            raybins_x = np.floor((dfr.loc_xt + W/2)/W*nx).astype(int)
+            raybins_y = np.floor((dfr.loc_yt + H/2)/H*ny).astype(int)
+
+            dx = W / nx
+            dy = H / ny
+
+        elif element.surface == 't':
+            # Cylindrical
+            D = 2./element.surface_params[0]
+            H = element.aperture_params[2]
+
+            # bin the rays circumferentially and vertically
+            raybins_x = np.floor((np.arctan2(dfr.loc_xt, dfr.loc_zt-D/2)+np.pi)*nx/(2*np.pi)).astype(int)
+            raybins_y = np.floor((dfr.loc_yt + H/2)/H*ny).astype(int)
+
+            # Create the coordinate meshes
+            dx = D*np.pi / nx
+            dy = H / ny
+
+        # Compute power per ray (ppr) based on node area
+        anode = dx*dy
+        ppr = self.powerperray / anode
+
+        for r in range(len(raybins_x)):
+            flux_st[raybins_x.values[r], raybins_y.values[r]] += ppr
+
+        return flux_st
 
     def run(self,
             seed:           int  = -1,
@@ -830,7 +918,7 @@ class legacy:
         self.stapi.batch.runner.run()
         self.stapi.batch.runner.report()
 
-        self.stapi.batch(True)
+        self.stapi.batch(verbose = not no_callback)
 
         self.get_ray_dataframe()
         self.get_sun_stats()
@@ -926,6 +1014,29 @@ class legacy:
         #     return 1
         return 1
 
+    def write_soltrace_json_file(self, path: str):
+        """
+        Write a SolTrace json file (.json) based on the currently created API objects. This file is written
+        using the objects and data in the PySolTrace instance, not necessarily on what has been created in the
+        coretrace 'context' data space. The 'context' may not match the PySolTrace instance if not all 'Create()'
+        methods have been called.
+
+        Parameters
+        ==========
+        path : str
+            Path and file name to be used to write the resulting .stinput file
+
+        Returns
+        =======
+        None
+        """
+        if self.stapi == None: self.stapi = api(testing = self.testing)
+
+        self.Create(random.randint(1,int(1e9)))
+        self.stapi.batch(verbose = False)
+
+        self.stapi.data.json.dump(path)
+    
     def write_soltrace_input_file(self, path: str):
         """
         Write a SolTrace input file (.stinput) based on the currently created API objects. This file is written
