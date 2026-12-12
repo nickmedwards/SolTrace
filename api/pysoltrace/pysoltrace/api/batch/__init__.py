@@ -31,13 +31,13 @@ class batch(context):
                  '__called',
                  '__calls')
 
-    def __init__(self, pdll, pcxt):
+    def __init__(self, pdll, pcxt, live_num_intersections, live_num_groups):
         super().__init__(pdll, pcxt)
 
         self.parameters = parameters(self.add)
         self.data       = data(self.add)
         self.runner     = runner(self.add)
-        self.result     = result(self.add)
+        self.result     = result(self.add, live_num_intersections, live_num_groups)
 
         self.__called = 0
         # TODO: speed test without the internal list, ie make __call__ take a list

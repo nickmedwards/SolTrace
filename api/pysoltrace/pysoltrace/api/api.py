@@ -54,7 +54,7 @@ class STAPIv2:
         self.data       = data(self.__pdll, pcxt)
         self.runner     = runner(self.__pdll, pcxt)
         self.result     = result(self.__pdll, pcxt)
-        self.batch      = batch(self.__pdll, pcxt)
+        self.batch      = batch(self.__pdll, pcxt, self.result.num, self.result.groups.num)
 
         self.__testing      = testing
         self.__benchmarking = benchmarking

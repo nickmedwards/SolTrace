@@ -1543,8 +1543,11 @@ class BatchTests(STAPIv2TestCase):
 
     # functions to get results directly
     def test_call_st_locations(self):
+        with self.assertRaises(STAPIv2Exception) as ex:
+            self.stapi.batch.result.locations()
+
         n = self.set_up_run_report()
-        rec = self.stapi.batch.result.locations(n)
+        rec = self.stapi.batch.result.locations()
 
         # test value is None before batching
         self.assertEqual(rec.value, None)
@@ -1557,8 +1560,11 @@ class BatchTests(STAPIv2TestCase):
         self.assertEqual(len(loc_z), n)
 
     def test_call_st_cosines(self):
+        with self.assertRaises(STAPIv2Exception) as ex:
+            self.stapi.batch.result.cosines()
+
         n = self.set_up_run_report()
-        rec = self.stapi.batch.result.cosines(n)
+        rec = self.stapi.batch.result.cosines()
 
         # test value is None before batching
         self.assertEqual(rec.value, None)
@@ -1571,8 +1577,11 @@ class BatchTests(STAPIv2TestCase):
         self.assertEqual(len(cos_z), n)
 
     def test_call_st_elementmap(self):
+        with self.assertRaises(STAPIv2Exception) as ex:
+            self.stapi.batch.result.elementmap()
+
         n = self.set_up_run_report()
-        rec = self.stapi.batch.result.elementmap(n)
+        rec = self.stapi.batch.result.elementmap()
 
         # test value is None before batching
         self.assertEqual(rec.value, None)
@@ -1583,8 +1592,11 @@ class BatchTests(STAPIv2TestCase):
         self.assertEqual(len(el), n)
         
     def test_call_st_stagemap(self):
+        with self.assertRaises(STAPIv2Exception) as ex:
+            self.stapi.batch.result.stagemap()
+
         n = self.set_up_run_report()
-        rec = self.stapi.batch.result.stagemap(n)
+        rec = self.stapi.batch.result.stagemap()
 
         # test value is None before batching
         self.assertEqual(rec.value, None)
@@ -1595,8 +1607,11 @@ class BatchTests(STAPIv2TestCase):
         self.assertEqual(len(stage), n)
 
     def test_call_st_raynumbers(self):
+        with self.assertRaises(STAPIv2Exception) as ex:
+            self.stapi.batch.result.raynumbers()
+
         n = self.set_up_run_report()
-        rec = self.stapi.batch.result.raynumbers(n)
+        rec = self.stapi.batch.result.raynumbers()
 
         # test value is None before batching
         self.assertEqual(rec.value, None)
@@ -1622,8 +1637,11 @@ class BatchTests(STAPIv2TestCase):
         self.assertGreater(nsunrays, 0)
 
     def test_call_st_get_results_data(self):
+        with self.assertRaises(STAPIv2Exception) as ex:
+            self.stapi.batch.result.get()
+
         n = self.set_up_run_report()
-        rec = self.stapi.batch.result.get(n)
+        rec = self.stapi.batch.result.get()
 
         # test value is None before batching
         self.assertEqual(rec.value, None)

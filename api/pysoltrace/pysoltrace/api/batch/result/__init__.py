@@ -18,40 +18,56 @@ _GET = glue_batch.st_api_call.CALL_ST_GET_RESULTS_DATA
 # functions for SolTrace results management #
 #############################################
 class result(batcher):
-    __slots__ = ('csv')
+    __slots__ = ('csv'
+                 '__live_num_intersections',
+                 '__live_num_groups')
 
-    def __init__(self, adder):
+    def __init__(self, adder, live_num_intersections, live_num_groups):
         super().__init__(adder)
+        
         self.csv = csv(adder)
+        
+        self.__live_num_intersections = live_num_intersections
+        self.__live_num_groups        = live_num_groups
 
     def num(self):
         pcount = ctypes.c_uint64()
         call = generate_api_call(_NUM, ctypes.pointer(pcount))
         return self.adder(call, lambda: pcount.value)
+
+    def __get_num(self):
+        n = self.__live_num_intersections()
+        assert n > 0, 'No results to report.'
+        return n
     
-    def locations(self, n: int):
+    def locations(self):
+        n = self.__get_num()
         loc_x, loc_y, loc_z = \
             ((ctypes.c_double * n)() for _ in range(3))
         call = generate_api_call(_LOC, loc_x, loc_y, loc_z, n)
         return self.adder(call, lambda: (loc_x[:n], loc_y[:n], loc_z[:n]))
 
-    def cosines(self, n: int):
+    def cosines(self):
+        n = self.__get_num()
         cos_x, cos_y, cos_z = \
             ((ctypes.c_double * n)() for _ in range(3))
         call = generate_api_call(_COS, cos_x, cos_y, cos_z, n)
         return self.adder(call, lambda: (cos_x[:n], cos_y[:n], cos_z[:n]))
     
-    def elementmap(self, n: int):
+    def elementmap(self):
+        n = self.__get_num()
         element_map = (ctypes.c_uint64 * n)()
         call = generate_api_call(_EL, element_map, n)
         return self.adder(call, lambda: element_map[:n])
 
-    def stagemap(self, n: int):
+    def stagemap(self):
+        n = self.__get_num()
         stage_map = (ctypes.c_uint64 * n)()
         call = generate_api_call(_STA, stage_map, n)
         return self.adder(call, lambda: stage_map[:n])
 
-    def raynumbers(self, n: int):
+    def raynumbers(self):
+        n = self.__get_num()
         ray_numbers = (ctypes.c_uint64 * n)()
         call = generate_api_call(_RAY, ray_numbers, n)
         return self.adder(call, lambda: ray_numbers[:n])
@@ -70,7 +86,8 @@ class result(batcher):
                                          area.value, \
                                          nsunrays.value))
 
-    def get(self, n: int):
+    def get(self):
+        n = self.__get_num()
         loc_x, loc_y, loc_z, coz_x, coz_y, coz_z = \
             ((ctypes.c_double * n)() for _ in range(6))
         element_map, stage_map, ray_numbers= \
