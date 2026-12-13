@@ -36,8 +36,8 @@ STAPI_V2 st_return_t st_sim_setup(st_context_v2_t           pcxt,
 								  args_runner_configuration *config) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     bool use_embree = runner_type == st_runner_type_t::EMBREE;
     bool use_optix = runner_type == st_runner_type_t::OPTIX;
@@ -165,8 +165,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_setup", [&]() -> st_ret
 STAPI_V2 st_return_t st_sim_run_v2(st_context_v2_t pcxt) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_run_v2", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    RUNNER(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationRunner *runner = st_utils::get_runner(cxt);
 
     if (!runner->is_ready_to_run()) return st_return_code::RUNNER_NOT_READY_TO_RUN;
 
@@ -186,8 +186,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_report", [&]() -> st_re
         level >= RunnerStatistics::STATISTICS_COUNT)
         return st_return_code::INVALID_ARGUMENTS;
         
-    CONTEXT(pcxt);
-    RUNNER(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationRunner *runner = st_utils::get_runner(cxt);
 
     if (!runner->is_ready_to_report()) return st_return_code::RUNNER_NOT_READY_TO_REPORT;
 

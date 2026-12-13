@@ -1,6 +1,8 @@
 #pragma once
 
 #include <filesystem>
+#include <string>
+#include <exception>
 #include "stapi_v2.h"
 
 #include "../coretrace/simulation_data/simulation_data_export.hpp"
@@ -36,6 +38,82 @@ typedef struct st_context {
 } st_context;
 
 namespace st_utils {
+
+class ContextException : public std::exception {
+private:
+    st_return_code returnCode;
+    std::string message;
+
+    const char* code_to_name(st_return_code code) const noexcept
+    {
+        switch (code)
+        {
+        case st_return_code::CONTEXT_NOT_FOUND:
+            return "CONTEXT_NOT_FOUND";
+        case st_return_code::DATA_NOT_FOUND:
+            return "DATA_NOT_FOUND";
+        case st_return_code::RUNNER_NOT_FOUND:
+            return "RUNNER_NOT_FOUND";
+        case st_return_code::RESULT_NOT_FOUND:
+            return "RESULT_NOT_FOUND";
+        
+        default:
+            return "UNKNOWN";
+        }
+    }
+
+public:
+    ContextException(st_return_code code)
+        : returnCode(code), 
+          message("ContextException " + std::to_string(code) + ": " + code_to_name(code))
+    {}
+
+    const char* what() const noexcept override
+    {
+        return message.c_str();
+    }
+
+    st_return_t getReturnCode() const noexcept
+    {
+        return returnCode;
+    }
+};
+
+////////////////////////////////////////////////////////
+// functions for getting pointers from context struct //
+////////////////////////////////////////////////////////
+
+inline st_context* get_context(st_context_v2_t p)
+{
+    st_context *cxt = reinterpret_cast<st_context*>(p);
+    if (!cxt || cxt == nullptr) 
+        throw ContextException(st_return_code::CONTEXT_NOT_FOUND);
+    return cxt;
+}
+
+inline SimulationData* get_data(st_context *cxt)
+{
+    SimulationData *data = cxt->p_data;
+    if (!data || data == nullptr) 
+        throw ContextException(st_return_code::DATA_NOT_FOUND);
+    return data;
+}
+
+inline SimulationRunner* get_runner(st_context *cxt)
+{
+    SimulationRunner *runner = cxt->p_runner;
+    if (!runner || runner == nullptr) 
+        throw ContextException(st_return_code::RUNNER_NOT_FOUND);
+    return runner;
+}
+
+inline SimulationResult* get_result(st_context *cxt)
+{
+    SimulationResult *result = cxt->p_results;
+    if (!result || result == nullptr) 
+        throw ContextException(st_return_code::RESULT_NOT_FOUND);
+    return result;
+}
 
 inline p_callback get_cb(st_context_v2_t pcxt)
 {

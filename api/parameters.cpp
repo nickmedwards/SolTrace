@@ -8,8 +8,8 @@
 STAPI_V2 st_return_t st_set_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_simulation_parameters", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     data->set_number_of_rays(params->number_of_rays);
     data->set_max_rays_traced(params->max_number_of_rays);
@@ -33,8 +33,8 @@ STAPI_V2 st_return_t st_sim_rays(st_context_v2_t pcxt,
 								 uint_fast64_t   maxcount) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_rays", [&]() -> st_return_t {
-	CONTEXT(pcxt);
-    DATA(cxt);
+	st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     data->set_number_of_rays(raycount);
     data->set_max_rays_traced(maxcount);
@@ -47,8 +47,8 @@ STAPI_V2 st_return_t st_sim_errors(st_context_v2_t pcxt,
 								   bool			   include_optics) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_errors", [&]() -> st_return_t {
-	CONTEXT(pcxt);
-    DATA(cxt);
+	st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     data->set_include_sun_shape_errors((bool)include_sun_shape);
     data->set_include_optical_errors((bool)include_optics);
@@ -61,8 +61,8 @@ STAPI_V2 st_return_t st_sim_location(st_context_v2_t pcxt,
 								     double		     longitude) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_location", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     data->set_latitude(latitude);
     data->set_longitude(longitude);
@@ -78,8 +78,8 @@ STAPI_V2 st_return_t st_sim_tolerance(st_context_v2_t pcxt, double tolerance) no
     // NOTE: this tolerance is not to be confused with the tolerance used in NewtonCalculator::intersect
     //       this value is named tolerance to be consistant with the naming in SimulationParameters
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_tolerance", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     data->set_tolerance(tolerance);
 
@@ -90,8 +90,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_tolerance", [&]() -> st
 STAPI_V2 st_return_t st_sim_seed(st_context_v2_t pcxt, uint_fast64_t seed) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_seed", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     data->set_seed(seed);
 
@@ -102,8 +102,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_sim_seed", [&]() -> st_retu
 STAPI_V2 st_return_t st_get_simulation_parameters(st_context_v2_t pcxt, args_simulation_parameters *params) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_simulation_parameters", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     params->number_of_rays = data->get_number_of_rays();
     params->max_number_of_rays = data->get_max_number_rays_traced();

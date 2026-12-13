@@ -23,7 +23,7 @@ return st_guard::guarded(nullptr, "st_create_context", [&]() -> st_return_t {
 STAPI_V2 st_return_t st_reset_context(st_context_v2_t pcxt) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_reset_context", [&]() -> st_return_t {
-	CONTEXT(pcxt);
+	st_context *cxt = st_utils::get_context(pcxt);
 
     delete cxt->p_data;
     delete cxt->p_runner;
@@ -43,7 +43,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_reset_context", [&]() -> st
 STAPI_V2 st_return_t st_free_context(st_context_v2_t pcxt) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_free_context", [&]() -> st_return_t {
-	CONTEXT(pcxt);
+	st_context *cxt = st_utils::get_context(pcxt);
 
     delete cxt->p_data;
     cxt->p_data    = nullptr;
@@ -60,7 +60,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_free_context", [&]() -> st_
 STAPI_V2 st_return_t st_locate_context(st_context_v2_t pcxt, const char *path) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_locate_context", [&]() -> st_return_t {
-	CONTEXT(pcxt);
+	st_context *cxt = st_utils::get_context(pcxt);
 
     fs::path p(path);
     std::error_code ec;
@@ -81,7 +81,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_locate_context", [&]() -> s
 STAPI_V2 st_return_t st_set_callback(st_context_v2_t pcxt, p_callback cb) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_set_callback", [&]() -> st_return_t {
-    CONTEXT(pcxt);
+    st_context *cxt = st_utils::get_context(pcxt);
 
     cxt->p_cb = cb;
 

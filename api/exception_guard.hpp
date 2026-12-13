@@ -3,8 +3,7 @@
 // one wrapper or macro so the guarantee is structural, report through the callback, and return
 // RUNNER_SETUP_ERROR or EXCEPTION."
 #pragma once
-#include <exception>
-#include "stapi_v2.h"
+#include "utils.hpp"
 
 namespace st_guard {
 
@@ -18,15 +17,27 @@ inline void report(p_callback cb, const char* where, const char* what) noexcept
 template <class F>
 st_return_t guarded(p_callback cb, const char* where, F&& body) noexcept
 {
-    try {
+    try
+    {
         return body();
-    } catch (const std::bad_alloc&) {
-        report(cb, where, "out of memory");
+    }
+    catch (const st_utils::ContextException& e)
+    {
+        report(cb, where, e.what());
+        return e.getReturnCode();
+    }
+    catch (const std::bad_alloc&)
+    {
+        report(cb, where, "Bad allocation");
         return st_return_code::BAD_ALLOCATION;
-    } catch (const std::exception& e) {
+    }
+    catch (const std::exception& e)
+    {
         report(cb, where, e.what());
         return st_return_code::EXCEPTION;
-    } catch (...) {
+    }
+    catch (...)
+    {
         report(cb, where, "unknown C++ exception");
         return st_return_code::UKNOWN_CPP_EXCEPTION;
     }

@@ -18,8 +18,8 @@ uint_fast64_t number_of_interactions(SimulationResult *result)
 STAPI_V2 st_return_t st_num_intersections(st_context_v2_t pcxt, uint_fast64_t *num_intersections) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_intersections",[&]() -> st_return_t {
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -38,8 +38,8 @@ STAPI_V2 st_return_t st_locations(st_context_v2_t pcxt,
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_locations",[&]() -> st_return_t {
     /* *loc_x, *loc_y, *loc_z must be allocated by 
        caller using st_num_intersections */
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -77,8 +77,8 @@ STAPI_V2 st_return_t st_cosines(st_context_v2_t pcxt,
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_cosines",[&]() -> st_return_t {
     /* *cos_x, *cos_y, *cos_z must be allocated by 
        caller using st_num_intersections */
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -112,8 +112,8 @@ STAPI_V2 st_return_t st_elementmap(st_context_v2_t pcxt,
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_elementmap",[&]() -> st_return_t {
     /* *element_map must be allocated by caller using st_num_intersections */
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -143,8 +143,8 @@ STAPI_V2 st_return_t st_stagemap(st_context_v2_t pcxt,
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_stagemap",[&]() -> st_return_t {
     /* *stage_map must be allocated by caller using st_num_intersections */
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -168,8 +168,8 @@ STAPI_V2 st_return_t st_raynumbers(st_context_v2_t pcxt,
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_raynumbers",[&]() -> st_return_t {
     /* *ray_numbers must be allocated by caller using st_num_intersections */
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -201,8 +201,8 @@ STAPI_V2 st_return_t st_sun_stats(st_context_v2_t pcxt,
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_stats",[&]() -> st_return_t {
     // TODO: compute power per ray
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
 
     *nsunrays = result->get_sun_ray_count();
 
@@ -225,8 +225,8 @@ STAPI_V2 st_return_t st_get_results_data(st_context_v2_t pcxt, args_results_data
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_results_data",[&]() -> st_return_t {
     /* all arrays in data must be allocated by caller using st_num_intersections */
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::GROUPED_COUNTS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -268,8 +268,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_results_data",[&]() -> 
 STAPI_V2 st_return_t st_num_groups(st_context_v2_t pcxt, size_t *num_groups) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_groups",[&]() -> st_return_t {
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::RAY_RECORDS)
         return st_return_code::RESULT_NOT_REPORTED;
@@ -285,8 +285,8 @@ STAPI_V2 st_return_t st_get_grouped_results_data(st_context_v2_t   pcxt,
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_grouped_results_data",[&]() -> st_return_t {
     // data must be preallocated by caller
-    CONTEXT(pcxt);
-    RESULT(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationResult *result = st_utils::get_result(cxt);
     
     if (cxt->report_level == RunnerStatistics::RAY_RECORDS)
         return st_return_code::RESULT_NOT_REPORTED;

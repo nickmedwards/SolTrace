@@ -8,8 +8,8 @@
 STAPI_V2 st_return_t st_num_elements(st_context_v2_t pcxt, uint_fast64_t *num_elements) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_elements", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     *num_elements = data->get_number_of_elements();
     return st_return_code::SUCCESS;
@@ -127,8 +127,8 @@ STAPI_V2 st_return_t st_add_element(st_context_v2_t pcxt,
 									uint_fast64_t   *element_id) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_element", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     // check that inputs are good
     // checking optics
@@ -179,8 +179,8 @@ STAPI_V2 st_return_t st_get_element(st_context_v2_t pcxt,
 									args_geometry   *geom) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_element", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::DATA_VALUE_NOT_FOUND;
@@ -329,8 +329,8 @@ STAPI_V2 st_return_t st_get_element_area(st_context_v2_t pcxt,
                                          double *area) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_element_area", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -343,8 +343,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_element_area", [&]() ->
 STAPI_V2 st_return_t st_delete_element(st_context_v2_t pcxt, st_uint_t idx) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_delete_element", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     uint_fast64_t removed = data->remove_element(idx);
 
@@ -356,8 +356,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_delete_element", [&]() -> s
 STAPI_V2 st_return_t st_clear_elements(st_context_v2_t pcxt) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_clear_elements", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     data->clear_elements();
     return st_return_code::SUCCESS;
@@ -373,8 +373,8 @@ STAPI_V2 st_return_t st_element_enabled(st_context_v2_t pcxt,
 										bool 			enabled_flag) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_enabled", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -391,8 +391,8 @@ STAPI_V2 st_return_t st_element_virtual(st_context_v2_t pcxt,
 										bool 			virtual_flag) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_virtual", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -411,8 +411,8 @@ STAPI_V2 st_return_t st_element_xyz(st_context_v2_t pcxt,
 									double 	  		z) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_xyz", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -429,8 +429,8 @@ STAPI_V2 st_return_t st_element_aim(st_context_v2_t pcxt,
 									double 	  		az) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_aim", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -445,8 +445,8 @@ STAPI_V2 st_return_t st_element_zrot(st_context_v2_t pcxt,
 									 double 		 zrot) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_zrot", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -462,8 +462,8 @@ STAPI_V2 st_return_t st_element_aperture(st_context_v2_t pcxt,
                                          double    	     params[8]) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_aperture", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -495,8 +495,8 @@ STAPI_V2 st_return_t st_element_surface(st_context_v2_t pcxt,
                                         double    	    params[8]) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_surface", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -527,8 +527,8 @@ STAPI_V2 st_return_t st_element_geometry(st_context_v2_t pcxt,
                                          args_geometry	 *geom) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_geometry", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     element_ptr el = data->get_element(idx);
     if (!el) return st_return_code::WARNING_NOT_FOUND;
@@ -551,8 +551,8 @@ STAPI_V2 st_return_t st_get_aperture_area(st_context_v2_t pcxt,
                                           double          *area) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_aperture_area", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     aperture_ptr ap;
     surface_ptr surf;
@@ -570,8 +570,8 @@ STAPI_V2 st_return_t st_element_optic(st_context_v2_t pcxt,
 									  int_fast64_t 	  opt_id) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_optic", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     const OpticalPropertySetReference existing_set = st_utils::get_optics_ref_by_id(data, opt_id);
     if (existing_set.id == SolTrace::Data::OPTICS_ID_TYPES::OPTICS_ID_UNASSIGNED)
@@ -590,8 +590,8 @@ STAPI_V2 st_return_t st_element_group(st_context_v2_t pcxt,
 									  int32_t   	  group) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_element_group", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     if (group < -1) return st_return_code::WARNING_GROUP_IGNORED;
 

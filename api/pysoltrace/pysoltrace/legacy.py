@@ -1068,11 +1068,11 @@ class legacy:
                 0.))
             if( self.sun.shape == 'd' ):
                 np = len(self.sun.user_intensity_table)
-                fout.write( "USER SHAPE DATA\t{:d}\n".format( np) )
+                fout.write( "USER SHAPE SimulationData *data = st_utils::get_data\t{:d}\n".format( np) )
                 for i in range(np):
                     fout.write( "{:f}\t{:f}\n".format( *self.sun.user_intensity_table[i] ) )
             else:
-                fout.write( "USER SHAPE DATA\t{:d}\n".format( 0) )
+                fout.write( "USER SHAPE SimulationData *data = st_utils::get_data\t{:d}\n".format( 0) )
 
             #------------------- Optics list
             fout.write( "OPTICS LIST COUNT\t{:d}\n".format( len(self.optics) ) )
@@ -3235,11 +3235,11 @@ class PySolTrace_v1:
         #     fout.write( "XYZ\t{:f}\t{:f}\t{:f}\tUSELDH\t{:d}\tLDH\t{:f}\t{:f}\t{:f}\n".format( self.sun.position.x, self.sun.position.y, self.sun.position.z, 0, 0., 0., 0.) )
         #     if( self.sun.shape == 'd' ):
         #         np = len(self.sun.user_intensity_table)
-        #         fout.write( "USER SHAPE DATA\t{:d}\n".format( np) )
+        #         fout.write( "USER SHAPE SimulationData *data = st_utils::get_data\t{:d}\n".format( np) )
         #         for i in range(np):
         #             fout.write( "{:f}\t{:f}\n".format( *self.sun.user_intensity_table[i] ) )
         #     else:
-        #         fout.write( "USER SHAPE DATA\t{:d}\n".format( 0) )
+        #         fout.write( "USER SHAPE SimulationData *data = st_utils::get_data\t{:d}\n".format( 0) )
 
         #     #------------------- Optics list
         #     fout.write( "OPTICS LIST COUNT\t{:d}\n".format( len(self.optics) ) )

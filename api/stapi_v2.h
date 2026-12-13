@@ -139,23 +139,6 @@ other items
 #define STAPI_V2
 #endif
 
-/* macros for fetching pointers */
-#define CONTEXT(p)                                                       \
-    st_context *cxt = reinterpret_cast<st_context*>(p);                  \
-    if (!cxt || cxt == nullptr) return st_return_code::CONTEXT_NOT_FOUND;
-
-#define DATA(cxt)                                                       \
-    SimulationData *data = cxt->p_data;                                 \
-    if (!data || data == nullptr) return st_return_code::DATA_NOT_FOUND;
-
-#define RUNNER(cxt)                                                           \
-    SimulationRunner *runner = cxt->p_runner;                                 \
-    if (!runner || runner == nullptr) return st_return_code::RUNNER_NOT_FOUND;
-
-#define RESULT(cxt)                                                           \
-    SimulationResult *result = cxt->p_results;                                \
-    if (!result || result == nullptr) return st_return_code::RESULT_NOT_FOUND;
-
 #ifdef __cplusplus
 extern "C" {
 #endif

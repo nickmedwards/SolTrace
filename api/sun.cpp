@@ -20,8 +20,8 @@ STAPI_V2 st_return_t st_add_sun(st_context_v2_t pcxt,
 								double 		 	*intensity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_sun", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     st_return_t code = st_return_code::SUCCESS;
     auto sun = get_or_create_sun(data);
@@ -97,8 +97,8 @@ STAPI_V2 st_return_t st_get_sun(st_context_v2_t pcxt,
 								st_uint_t 		npoints) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     if (!data->get_number_of_ray_sources())
         return st_return_code::DATA_VALUE_NOT_FOUND;
@@ -157,8 +157,8 @@ STAPI_V2 st_return_t st_sun_shape(st_context_v2_t pcxt,
 							      double          sigma_halfwidth_csr) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_shape", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     st_return_t code = st_return_code::SUCCESS; 
     SunShape sun_shape = SunShape::GAUSSIAN;
@@ -214,8 +214,8 @@ STAPI_V2 st_return_t st_sun_xyz(st_context_v2_t pcxt,
 								double          z) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_xyz", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     
     auto sun = get_or_create_sun(data);
     sun->set_position(x, y, z);
@@ -266,8 +266,8 @@ STAPI_V2 st_return_t st_sun_userdata(st_context_v2_t pcxt,
 									 double 		 *intensity) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_sun_userdata", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     std::vector<double> v_angle(angle, angle + npoints);
     std::vector<double> v_intensity(intensity, intensity + npoints);
@@ -311,7 +311,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_az_zen", [&]() -> s
     st_return_code code = int_to_calc_method(&calc, &method);
     if (code != st_return_code::SUCCESS) return code;
 
-    CONTEXT(pcxt);
+    st_context *cxt = st_utils::get_context(pcxt);
     SolarPositionCalculator solar_position;
     
     set_up_calculator(method, loc, dt, &solar_position);
@@ -333,7 +333,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_az_el", [&]() -> st
     st_return_code code = int_to_calc_method(&calc, &method);
     if (code != st_return_code::SUCCESS) return code;
 
-    CONTEXT(pcxt);
+    st_context *cxt = st_utils::get_context(pcxt);
     SolarPositionCalculator solar_position;
     
     set_up_calculator(method, loc, dt, &solar_position);
@@ -356,7 +356,7 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_sun_vector", [&]() -> s
     st_return_code code = int_to_calc_method(&calc, &method);
     if (code != st_return_code::SUCCESS) return code;
 
-    CONTEXT(pcxt);
+    st_context *cxt = st_utils::get_context(pcxt);
     SolarPositionCalculator solar_position;
     
     set_up_calculator(method, loc, dt, &solar_position);

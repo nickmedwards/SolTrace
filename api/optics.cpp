@@ -8,8 +8,8 @@
 STAPI_V2 st_return_t st_num_optics(st_context_v2_t pcxt, uint_fast64_t *num_optics) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_num_optics", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     *num_optics = data->get_number_of_optocal_property_sets();
     return st_return_code::SUCCESS;
@@ -52,8 +52,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_add_optical_properties_set"
                        back->slope_error,
                        back->specularity_error);
     
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
     OpticalPropertySetReference res = data->add_optical_property_set(opt);
 
     if (res.id < 0) return st_return_code::DATA_INSERTION_FAILURE;
@@ -70,8 +70,8 @@ STAPI_V2 st_return_t st_get_optical_properties_set(st_context_v2_t 				pcxt,
 												   args_optical_properties_face *back) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_optical_properties_set", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     // check that inputs are good
     const OpticalPropertySetReference found_set = st_utils::get_optics_ref_by_id(data, optic_id);
@@ -107,8 +107,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_get_optical_properties_set"
 STAPI_V2 st_return_t st_delete_optic(st_context_v2_t pcxt, st_uint_t idx) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_delete_optic", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     int removed = data->remove_optical_property_set(idx);
 
@@ -120,8 +120,8 @@ return st_guard::guarded(st_utils::get_cb(pcxt), "st_delete_optic", [&]() -> st_
 STAPI_V2 st_return_t st_clear_optics(st_context_v2_t pcxt) noexcept
 {
 return st_guard::guarded(st_utils::get_cb(pcxt), "st_clear_optics", [&]() -> st_return_t {
-    CONTEXT(pcxt);
-    DATA(cxt);
+    st_context *cxt = st_utils::get_context(pcxt);
+    SimulationData *data = st_utils::get_data(cxt);
 
     data->clear_optical_property_sets();
     return st_return_code::SUCCESS;
