@@ -47,6 +47,18 @@ include_directories(
     ../coretrace/simulation_runner/native_runner
 )
 
+include(stapi_v2.cmake)
+
+if(SOLTRACE_BUILD_EMBREE_SUPPORT AND SOLTRACE_BUILD_OPTIX_SUPPORT)
+    stapi_v2_make_variant(dll ON ON)
+elseif(SOLTRACE_BUILD_EMBREE_SUPPORT)
+    stapi_v2_make_variant(dll ON OFF)
+elseif(SOLTRACE_BUILD_OPTIX_SUPPORT)
+    stapi_v2_make_variant(dll OFF ON)
+else()
+    stapi_v2_make_variant(dll OFF OFF)
+endif()
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(GLUE_FACTORY_ARGS "${CMAKE_CURRENT_SOURCE_DIR}/glue_factory.py")
@@ -54,31 +66,31 @@ if(SOLTRACE_BUILD_OPTIX_SUPPORT)
     list(APPEND GLUE_FACTORY_ARGS -nv)
 endif()
 
+# set(STAPI_SRC
+# 	stapi_v2.cpp
+# 	elements.cpp
+# 	io.cpp
+# 	optics.cpp
+# 	parameters.cpp
+# 	results.cpp
+# 	runner.cpp
+# 	sun.cpp
+#     stapi_abi.cpp
+#     exception_guard.hpp
+#     utils.hpp
+#     ../coretrace/simulation_runner/simulation_runner.hpp
+# )
 
-set_source_files_properties(${GENERATED_CPP} PROPERTIES GENERATED TRUE)
-
-set(STAPI_SRC
-	stapi_v2.cpp
-	elements.cpp
-	io.cpp
-	optics.cpp
-	parameters.cpp
-	results.cpp
-	runner.cpp
-	sun.cpp
-    exception_guard.hpp
-    utils.hpp
-    ../coretrace/simulation_runner/simulation_runner.hpp
-)
-
-# Add header files for install
-set(STAPI_HEADERS
-    stapi_v2.h
-)
+# # Add header files for install
+# set(STAPI_HEADERS
+#     stapi_v2.h
+#     stapi_abi.h
+# )
 
 # Add header files for IDE visibility
 set(STAPI_IDE_HEADERS
     stapi_v2.h
+    stapi_abi.h
     exception_guard.hpp
     utils.hpp
     ../coretrace/simulation_runner/simulation_runner.hpp
@@ -87,13 +99,13 @@ set(STAPI_IDE_HEADERS
 # Group header files for IDEs
 source_group("Header Files" FILES ${STAPI_IDE_HEADERS})
 
-add_library(stapi_v2 SHARED ${STAPI_SRC} ${STAPI_HEADERS})
-set_target_properties(stapi_v2
-		PROPERTIES
-		DEBUG_POSTFIX "d"
-		PREFIX ""
-        POSITION_INDEPENDENT_CODE ON
-		)
+# add_library(stapi_v2 SHARED ${STAPI_SRC} ${STAPI_HEADERS})
+# set_target_properties(stapi_v2
+# 		PROPERTIES
+# 		DEBUG_POSTFIX "d"
+# 		PREFIX ""
+#         POSITION_INDEPENDENT_CODE ON
+# 		)
 
 set(GLUE_STAMP "${CMAKE_CURRENT_BINARY_DIR}/glue_factory.stamp")
 
@@ -111,55 +123,53 @@ add_custom_command(
 )
 
 # build options for optional runners
-if(SOLTRACE_BUILD_EMBREE_SUPPORT)
-    target_include_directories(stapi_v2 PRIVATE
-        ../coretrace/simulation_runner/embree_runner
-    )
-    target_compile_definitions(stapi_v2 PRIVATE STAPI_V2_EMBREE_SUPPORT)
-    target_link_libraries(stapi_v2 PRIVATE embree_runner)
-    message(STATUS "[stapi_v2] - Linked Embree")
-endif()
+# if(SOLTRACE_BUILD_EMBREE_SUPPORT)
+#     target_include_directories(stapi_v2 PRIVATE
+#         ../coretrace/simulation_runner/embree_runner
+#     )
+#     target_compile_definitions(stapi_v2 PRIVATE STAPI_V2_EMBREE_SUPPORT)
+#     target_link_libraries(stapi_v2 PRIVATE embree_runner)
+#     message(STATUS "[stapi_v2] - Linked Embree")
+# endif()
 
-if(SOLTRACE_BUILD_OPTIX_SUPPORT)
-    target_include_directories(stapi_v2 PRIVATE
-        ../coretrace/simulation_runner/optix_runner
-    )
-    target_compile_definitions(stapi_v2 PRIVATE STAPI_V2_OPTIX_SUPPORT)
-    target_link_libraries(stapi_v2 PRIVATE optix_runner)
-    message(STATUS "[stapi_v2] - Linked Optix")
-endif()
+# if(SOLTRACE_BUILD_OPTIX_SUPPORT)
+#     target_include_directories(stapi_v2 PRIVATE
+#         ../coretrace/simulation_runner/optix_runner
+#     )
+#     target_compile_definitions(stapi_v2 PRIVATE STAPI_V2_OPTIX_SUPPORT)
+#     target_link_libraries(stapi_v2 PRIVATE optix_runner)
+#     message(STATUS "[stapi_v2] - Linked Optix")
+# endif()
 
-target_link_libraries(stapi_v2 PRIVATE
-    simdata
-    simresult
-    native_runner
-)
+# target_link_libraries(stapi_v2 PRIVATE
+#     simdata
+#     simresult
+#     native_runner
+# )
 
+# if(UNIX)
+#     target_link_libraries(stapi_v2 PRIVATE pthread)
+# endif()
 
+# if (NOT APPLE AND ENABLE_COVERAGE)
+#     target_link_options(stapi_v2 PRIVATE --coverage)
+#     target_link_libraries(stapi_v2 PRIVATE gcov)
+# endif()
 
-if(UNIX)
-    target_link_libraries(stapi_v2 PRIVATE pthread)
-endif()
-
-if (NOT APPLE AND ENABLE_COVERAGE)
-    target_link_options(stapi_v2 PRIVATE --coverage)
-    target_link_libraries(stapi_v2 PRIVATE gcov)
-endif()
-
-# Link Libraries and Options
-if (MSVC)
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWS")
-    target_compile_definitions(stapi_v2 PRIVATE STAPI_V2_EXPORTS _STAPI_V2_DLL_)
-endif()
+# # Link Libraries and Options
+# if (MSVC)
+#     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWS")
+#     target_compile_definitions(stapi_v2 PRIVATE STAPI_V2_EXPORTS _STAPI_V2_DLL_)
+# endif()
 
 if(NOT SOLTRACE_BUILD_OPTIX_SUPPORT)
     set(PYSOLTRACE_BIN ${CMAKE_CURRENT_SOURCE_DIR}/pysoltrace/pysoltrace/bin/)
     file(MAKE_DIRECTORY ${PYSOLTRACE_BIN})
     add_custom_command(
-        TARGET stapi_v2
+        TARGET stapi_v2_dll
         POST_BUILD
         COMMAND ${CMAKE_COMMAND}
-        ARGS -E copy $<TARGET_FILE:stapi_v2> ${PYSOLTRACE_BIN}
+        ARGS -E copy $<TARGET_FILE:stapi_v2_dll> ${PYSOLTRACE_BIN}
         COMMENT "Copying stapi_v2 to pysoltrace directory"
     )
 endif()
@@ -169,15 +179,15 @@ if(SOLTRACE_BUILD_OPTIX_SUPPORT)
     file(MAKE_DIRECTORY ${NVSOLTRACE_BIN})
     file(MAKE_DIRECTORY ${NVSOLTRACE_BIN}ptx/)
     add_custom_command(
-        TARGET stapi_v2
+        TARGET stapi_v2_dll
         POST_BUILD
         COMMAND ${CMAKE_COMMAND}
-        ARGS -E copy $<TARGET_FILE:stapi_v2> ${NVSOLTRACE_BIN}
+        ARGS -E copy $<TARGET_FILE:stapi_v2_dll> ${NVSOLTRACE_BIN}
         COMMENT "Copying stapi_v2 to nvsoltrace directory"
     )
 endif()
 
-install(TARGETS stapi_v2
+install(TARGETS stapi_v2_dll
     EXPORT SolTraceTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}

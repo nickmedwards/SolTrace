@@ -207,7 +207,7 @@ STAPI_V2 inline st_return_t st_is_error(st_return_t code) noexcept
 /* returns st_return_code::SUCCESS if code is a warning code and st_return_code::FAILURE otherwise */
 STAPI_V2 inline st_return_t st_is_warning(st_return_t code) noexcept
 {
-    return code >= st_return_code::WARNING_FELLBACK_FROM_EMBREE
+    return code >= st_return_code::WARNING_FELLBACK_FROM_EMBREE && code < st_return_code::RETURN_COUNT
 		   ? st_return_code::SUCCESS
 		   : st_return_code::FAILURE;
 }
@@ -397,11 +397,11 @@ STAPI_V2 st_return_t st_element_group(st_context_v2_t pcxt,
 // sun functions
 typedef struct args_sun {
 	st_uint_t npoints;
-	double x;
-	double y;
-	double z;
-	double sigma_halfwidth_csr;
-	char shape;
+	double 	  x;
+	double 	  y;
+	double 	  z;
+	double 	  sigma_halfwidth_csr;
+	char   	  shape;
 } args_sun;
 STAPI_V2 st_return_t st_add_sun(st_context_v2_t pcxt,
 								args_sun 		*args,

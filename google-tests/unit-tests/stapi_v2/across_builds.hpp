@@ -54,7 +54,7 @@ call_stapi_v2_get_results_data             [x]      [x]      [x]    [x]
 #define STAPI_V2_ACROSS_BUILDS_H
 
 #include <filesystem>
-#include "../../../../api/stapi_v2.h"
+#include "../../../api/stapi_v2.h"
 namespace fs = std::filesystem;
 
 #define SETUP_TEST_CXT()                         \
@@ -161,4 +161,23 @@ void call_stapi_v2_get_results_data(st_context_v2_t  pcxt,
 // functions to get grouped results directly
 void call_stapi_v2_get_grouped_results_data(st_context_v2_t  pcxt,
                                             st_runner_type_t runner_type);
+
+namespace api_testing 
+{
+    template <class F>
+    void over_runners(F&& body)
+    {
+        bool installed;
+
+        for (uint32_t t = st_runner_type_t::NATIVE; t < st_runner_type_t::RUNNER_COUNT; ++t)
+        {
+            st_is_runner_installed((st_runner_type_t)t, &installed);
+            if (installed)
+                body((st_runner_type_t)t);
+            else
+                std::cout << "Skipping runner " << t << ", not installed." << std::endl;
+        }
+    }
+}
+                                            
 #endif
