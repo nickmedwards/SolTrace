@@ -178,6 +178,21 @@ namespace api_testing
                 std::cout << "Skipping runner " << t << ", not installed." << std::endl;
         }
     }
+
+    template <class P>
+    struct member_class;
+
+    template <class T, class M>
+    struct member_class<M T::*> { using type = T; };
+
+    inline constexpr auto struct_offset = [](auto field) -> std::uint64_t {
+        using T = typename member_class<decltype(field)>::type;
+
+        alignas(T) unsigned char buf[sizeof(T)];
+        T* obj = reinterpret_cast<T*>(buf);   // no T is actually constructed
+        auto* addr = reinterpret_cast<unsigned char*>(std::addressof(obj->*field));
+        return static_cast<std::uint64_t>(addr - buf);
+    };
 }
                                             
 #endif

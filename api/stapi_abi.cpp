@@ -188,62 +188,62 @@ bool lookup(uint32_t id, Table& t)
 
     case st_struct_id::ST_ABI_INFO:
     {
-        t = make(sizeof(st_abi_info_t),k_abi_info_offsets);
+        t = make(sizeof(st_abi_info_t), k_abi_info_offsets);
         return true;
     }
     case st_struct_id::ARGS_SIMULATION_PARAMETERS:
     {
-        t = make(sizeof(args_simulation_parameters),k_simulation_parameters_offsets);
+        t = make(sizeof(args_simulation_parameters), k_simulation_parameters_offsets);
         return true;
     }
     case st_struct_id::ARGS_OPTICAL_PROPERTIES_FACE:
     {
-        t = make(sizeof(args_optical_properties_face),k_optical_properties_face_offsets);
+        t = make(sizeof(args_optical_properties_face), k_optical_properties_face_offsets);
         return true;
     }
     case st_struct_id::ARGS_OPTICAL_PROPERTIES_SET:
     {
-        t = make(sizeof(args_optical_properties_set),k_optical_properties_set_offsets);
+        t = make(sizeof(args_optical_properties_set), k_optical_properties_set_offsets);
         return true;
     }
     case st_struct_id::ARGS_ELEMENT:
     {
-        t = make(sizeof(args_element),k_element_offsets);
+        t = make(sizeof(args_element), k_element_offsets);
         return true;
     }
     case st_struct_id::ARGS_GEOMETRY:
     {
-        t = make(sizeof(args_geometry),k_geometry_offsets);
+        t = make(sizeof(args_geometry), k_geometry_offsets);
         return true;
     }
     case st_struct_id::ARGS_SUN:
     {
-        t = make(sizeof(args_sun),k_sun_offsets);
+        t = make(sizeof(args_sun), k_sun_offsets);
         return true;
     }
     case st_struct_id::ARGS_SUN_LOCATION:
     {
-        t = make(sizeof(args_sun_location),k_sun_location_offsets);
+        t = make(sizeof(args_sun_location), k_sun_location_offsets);
         return true;
     }
     case st_struct_id::ARGS_SUN_DATETIME:
     {
-        t = make(sizeof(args_sun_datetime),k_sun_datetime_offsets);
+        t = make(sizeof(args_sun_datetime), k_sun_datetime_offsets);
         return true;
     }
     case st_struct_id::ARGS_RUNNER_CONFIGURATION:
     {
-        t = make(sizeof(args_runner_configuration),k_runner_configuration_offsets);
+        t = make(sizeof(args_runner_configuration), k_runner_configuration_offsets);
         return true;
     }
     case st_struct_id::ARGS_RESULTS_DATA:
     {
-        t = make(sizeof(args_results_data),k_results_data_offsets);
+        t = make(sizeof(args_results_data), k_results_data_offsets);
         return true;
     }
     case st_struct_id::ARGS_GROUP_RESULT:
     {
-        t = make(sizeof(args_group_result),k_group_result_offsets);
+        t = make(sizeof(args_group_result), k_group_result_offsets);
         return true;
     }
     default: return false;
@@ -256,8 +256,8 @@ extern "C" {
 st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t* out)
 {
 return st_guard::guarded(nullptr, "st_get_abi_info", [&]() -> st_return_t {
-    // need at least struct_size + abi_version
-    if (!out || struct_size < 8)
+    // need at least abi_version
+    if (!out || struct_size < 4)
         return st_return_code::INVALID_ARGUMENTS;
     
     st_abi_info_t full{};
@@ -293,7 +293,7 @@ return st_guard::guarded(nullptr, "st_struct_field_offset", [&]() -> st_return_t
     Table t;
     bool found = lookup(id, t);
 
-    if (!found || index >= t.n)
+    if (!found || index >= t.n || index < 0)
         return st_return_code::INVALID_ARGUMENTS;
     
     *offset = t.offsets[index];
