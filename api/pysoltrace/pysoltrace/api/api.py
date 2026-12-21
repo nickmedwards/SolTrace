@@ -7,9 +7,8 @@ from functools import partial
 from colorama import just_fix_windows_console, Fore, Back, Style
 just_fix_windows_console()
 
-from pysoltrace.api.dll import context, find_dll as _find_dll
-
 from pysoltrace import soltrace_constants as _STC, glue
+from pysoltrace.api.dll import context, find_dll as _find_dll, STATIC_DLL as _STATIC_DLL
 from pysoltrace.api.utils import check_return_code, st_function, STAPIv2Exception, STAPIv2Warning
 from pysoltrace.api.session_context import SessionContext
 from pysoltrace.api.runner import runner
@@ -94,6 +93,18 @@ class STAPIv2:
     @st_function
     def set_callback(self, cb: ctypes.CFUNCTYPE):
         return self.__pdll.st_set_callback(self.__session.pcxt, cb)
+
+    @staticmethod
+    def check_abi_version() -> bool:
+        return _STATIC_DLL.st_abi_check_version() == glue.st_return_code.SUCCESS
+    
+    @staticmethod
+    def get_abi_info() -> glue.st_abi_info_t:
+        info = glue.st_abi_info_t()
+        size = ctypes.sizeof(glue.st_abi_info_t)
+        code = _STATIC_DLL.st_get_abi_info(size, info)
+        check_return_code(code)
+        return info.value
     
     @staticmethod
     def is_runner_installed(type: int) -> bool:

@@ -253,7 +253,7 @@ bool lookup(uint32_t id, Table& t)
 
 extern "C" {
 
-st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t* out)
+STAPI_V2 st_return_t st_get_abi_info(uint32_t struct_size, st_abi_info_t* out) noexcept
 {
 return st_guard::guarded(nullptr, "st_get_abi_info", [&]() -> st_return_t {
     // need at least abi_version
@@ -274,7 +274,7 @@ return st_guard::guarded(nullptr, "st_get_abi_info", [&]() -> st_return_t {
 });
 }
 
-st_return_t st_struct_size(uint32_t id, uint64_t *size)
+STAPI_V2 st_return_t st_struct_size(uint32_t id, uint64_t *size) noexcept
 {
 return st_guard::guarded(nullptr, "st_struct_size", [&]() -> st_return_t {
     Table t;
@@ -287,7 +287,7 @@ return st_guard::guarded(nullptr, "st_struct_size", [&]() -> st_return_t {
 });
 }
 
-st_return_t st_struct_field_offset(uint32_t id, uint32_t index, uint64_t *offset)
+STAPI_V2 st_return_t st_struct_field_offset(uint32_t id, uint32_t index, uint64_t *offset) noexcept
 {
 return st_guard::guarded(nullptr, "st_struct_field_offset", [&]() -> st_return_t {
     Table t;
@@ -298,6 +298,19 @@ return st_guard::guarded(nullptr, "st_struct_field_offset", [&]() -> st_return_t
     
     *offset = t.offsets[index];
     return st_return_code::SUCCESS;
+});
+}
+
+STAPI_V2 st_return_t st_abi_check_version() noexcept
+{
+return st_guard::guarded(nullptr, "st_abi_check_version", [&]() -> st_return_t {
+    st_abi_info_t info;
+    if (st_get_abi_info((uint32_t)sizeof(info), &info) != 0)
+        return st_return_code::FAILURE;
+    bool check = info.abi_version == ST_ABI_VERSION
+                 && info.version_major == ST_API_VERSION_MAJOR
+                 && info.pointer_size == (uint32_t)sizeof(void *);
+    return check ? st_return_code::SUCCESS : st_return_code::FAILURE;
 });
 }
 

@@ -3,6 +3,7 @@ from colorama import just_fix_windows_console, Fore, Back, Style
 just_fix_windows_console()
 
 from pysoltrace import soltrace_constants as _STC, glue
+from pysoltrace.api.dll import STATIC_DLL as _STATIC_DLL
 
 ###################################
 # exception and warning reporting #
@@ -23,12 +24,12 @@ STAPIv2Warning = lambda code, name, msg: warnings.warn(
 def _get_msg(code, msgs): return _STC.ST_RETURN_CODE_NAME[code], msgs[code]
     
 def check_return_code(code):
-    if code == glue.st_return_code.SUCCESS: return
-    elif code > glue.st_return_code.SUCCESS and code < glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE:
+    if _STATIC_DLL.st_is_success(code) == glue.st_return_code.SUCCESS: return
+    elif _STATIC_DLL.st_is_error(code) == glue.st_return_code.SUCCESS:
         raise STAPIv2Exception(code, *_get_msg(code, _STC.ST_RETURN_CODE_ERROR_MSG))
-    elif code >= glue.st_return_code.WARNING_FELLBACK_FROM_EMBREE and code < glue.st_return_code.RETURN_COUNT:
+    elif _STATIC_DLL.st_is_warning(code) == glue.st_return_code.SUCCESS:
         STAPIv2Warning(code, *_get_msg(code, _STC.ST_RETURN_CODE_WARNING_MSG))
-    elif code >= glue.st_return_code.RETURN_COUNT:
+    else:
         raise STAPIv2Exception(code, 'UNKNOWN', 'Unknown return code received.')
 
 def st_function(func):

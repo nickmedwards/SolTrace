@@ -15,6 +15,7 @@ is_nv_glue = parser.parse_args().nv
 
 current_dir = Path().absolute()
 stapi_v2_h  = current_dir / 'stapi_v2.h'
+stapi_abi_h = current_dir / 'stapi_abi.h'
 py_module   = 'nvsoltrace' if is_nv_glue else 'pysoltrace'
 py_dir      = current_dir / py_module / py_module
 glue_py     = py_dir / 'glue.py'
@@ -31,7 +32,10 @@ _TAB = ' ' * 4
 _COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 
 # for st_* functions
-_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2 st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_0-9\[\]]*)\) noexcept;')
+_STAPI_V2_FUNC_RE = re.compile(r'STAPI_V2\s*(?:inline\s+)?\s*st_return_t (?P<func>[A-Za-z_]\w*)\((?P<args>[\w\s,*=_0-9\[\]]*)\) noexcept')
+
+# for #define's with version info
+_VERSION_DEFINE_RE = re.compile(r'#define\s+(?P<name>ST_A(?:B|P)I_VERSION(?:[\w])*)\s+(?P<def>[0-9])')
 
 # for typedefs, but not enums
 _TYPEDEF_RE = re.compile(r"typedef\s+(?!(enum)\b)(?P<type>[\w_*]+?) (?P<name>[^;{}()\[\]]+?)\s*;")
@@ -261,6 +265,7 @@ def wrap_in_POINTERs(_type, count):
 
 @dataclass
 class context:
+    defines:  dict[str, type_def] = field(default_factory = lambda: {})
     typedefs: dict[str, type_def] = field(default_factory = lambda: {})
     funcptrs: dict[str, funcptr_def] = field(default_factory = lambda: {})
     enums:    dict[str, enum_def] = field(default_factory = lambda: {})
@@ -335,6 +340,11 @@ class context:
 # clean strings to something useful #
 #####################################
 
+def clean_file(path: Path):
+    raw = path.read_bytes().decode("utf-8", errors="replace")
+    # remove comments file
+    return _COMMENT_RE.sub(" ", raw)
+
 def clean_funcptr_body(funcptr_body: str) -> list[tuple[str, str]]:
     # drop qualifiers
     unqualified = re.sub(r"\b(const|volatile)\b", "", funcptr_body)
@@ -367,6 +377,8 @@ def clean_struct_body(struct_body: str) -> list[tuple[str, str]]:
     return [tuple(type_name.strip().rsplit(maxsplit = 1)) for type_name in cleaned.split(';')[:-1]]
 
 def clean_stapi_v2_args(args_match: str):
+    if len(args_match) == 0: return []
+
     # drop qualifiers
     unqualified = re.sub(r"\b(const|volatile)\b", "", args_match)
     # collapse defaults
@@ -379,6 +391,9 @@ def clean_stapi_v2_args(args_match: str):
 #########################################################
 # decide what to do with each kind of thing being glued #
 #########################################################
+
+def track_define(_name: str, _def: str, start: int, _cxt: context):
+    _cxt.defines[_name] = type_def(_name, _def, _def, True, start)
 
 def track_typedef(_type: str, _name: str, start: int, _cxt: context):
     existing = _cxt._resolve_type(_type)
@@ -484,6 +499,51 @@ def track_func(func_name: str,
                                      not bool(_num_unresolved),
                                      start)
 
+def track_file_str(file: str, offset: int, _cxt: context):
+    for match in _VERSION_DEFINE_RE.finditer(file):
+        track_define(match.group('name'),
+                     match.group('def'),
+                     match.start() + offset,
+                     _cxt)
+
+    for match in _TYPEDEF_RE.finditer(file):
+        track_typedef(match.group('type'),
+                      match.group('name'),
+                      match.start() + offset,
+                      _cxt)
+
+    for match in _FUNCPTR_RE.finditer(file):
+        clean_args = clean_funcptr_body(match.group('args'))
+        track_funcptr(match.group('name'),
+                      clean_args,
+                      match.group('ret'),
+                      match.start() + offset,
+                      _cxt)
+
+    
+    for match in _ENUM_RE.finditer(file):
+        track_enum(match.group('underlying'),
+                   match.group('tag'),
+                   match.start() + offset,
+                   clean_enum_body(match.group('body')),
+                   _cxt)
+    
+    for match in _STRUCT_HEADER_RE.finditer(file):
+        ender = _find_matching_brace(file, match.end() - 1)
+        name_match = _NAME_SEMI_RE.match(file, ender + 1)
+        struct_body = clean_struct_body(file[match.end():ender])
+        track_struct(name_match.group('name'),
+                     struct_body,
+                     match.start() + offset,
+                     _cxt)
+
+    for match in _STAPI_V2_FUNC_RE.finditer(file):
+        clean_args = clean_stapi_v2_args(match.group('args'))
+        track_func(match.group('func'),
+                   clean_args,
+                   match.start() + offset,
+                   _cxt)
+
 ################################
 # what does the glue look like #
 ################################
@@ -540,54 +600,19 @@ def glue_func(f: func_def) -> str:
 if __name__ == '__main__':
     if not stapi_v2_h.exists(): sys.exit(1)
 
-    stapi_v2_h_raw = stapi_v2_h.read_bytes().decode("utf-8", errors="replace")
-    # remove comments from stapi_v2.h
-    stapi_v2_h_str = _COMMENT_RE.sub(" ", stapi_v2_h_raw)
+    files = [*map(clean_file, [stapi_abi_h, stapi_v2_h])]
     
     cxt = context()
 
-    for match in _TYPEDEF_RE.finditer(stapi_v2_h_str):
-        track_typedef(match.group('type'),
-                      match.group('name'),
-                      match.start(),
-                      cxt)
-
-    for match in _FUNCPTR_RE.finditer(stapi_v2_h_str):
-        clean_args = clean_funcptr_body(match.group('args'))
-        track_funcptr(match.group('name'),
-                      clean_args,
-                      match.group('ret'),
-                      match.start(),
-                      cxt)
-
-    
-    for match in _ENUM_RE.finditer(stapi_v2_h_str):
-        track_enum(match.group('underlying'),
-                   match.group('tag'),
-                   match.start(),
-                   clean_enum_body(match.group('body')),
-                   cxt)
-    
-    for match in _STRUCT_HEADER_RE.finditer(stapi_v2_h_str):
-        ender = _find_matching_brace(stapi_v2_h_str, match.end() - 1)
-        name_match = _NAME_SEMI_RE.match(stapi_v2_h_str, ender + 1)
-        struct_body = clean_struct_body(stapi_v2_h_str[match.end():ender])
-        track_struct(name_match.group('name'),
-                     struct_body,
-                     match.start(),
-                     cxt)
-
-    for match in _STAPI_V2_FUNC_RE.finditer(stapi_v2_h_str):
-        clean_args = clean_stapi_v2_args(match.group('args'))
-        track_func(match.group('func'),
-                   clean_args,
-                   match.start(),
-                   cxt)
+    for i, f in enumerate(files):
+        offset = len(files[i - 1]) if i > 0 else 0
+        track_file_str(f, offset, cxt)
 
     _to_list = lambda _dict: [v for v in _dict.values()]
-    _defined_things = sorted([*_to_list(cxt.typedefs),
+    _defined_things = sorted([*_to_list(cxt.defines),
+                              *_to_list(cxt.typedefs),
                               *_to_list(cxt.enums),
-                              *_to_list(cxt.structs)], 
+                              *_to_list(cxt.structs)],
                              key = lambda item: item.start)
     _sorted_funcs = sorted([*_to_list(cxt.funcs)], key = lambda item: item.start)
 

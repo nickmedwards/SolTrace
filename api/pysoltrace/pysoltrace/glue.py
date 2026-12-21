@@ -24,6 +24,39 @@ class value_mixin:
 # the following definitions and classes are based on stapi_v2.h #
 #################################################################
 
+ST_API_VERSION_MAJOR = 0
+
+ST_API_VERSION_MINOR = 1
+
+ST_API_VERSION_PATCH = 0
+
+ST_ABI_VERSION = 1
+
+class st_struct_id(IntEnum):
+    ST_ABI_INFO                  = 0
+    ARGS_SIMULATION_PARAMETERS   = 1
+    ARGS_OPTICAL_PROPERTIES_FACE = 2
+    ARGS_OPTICAL_PROPERTIES_SET  = 3
+    ARGS_ELEMENT                 = 4
+    ARGS_GEOMETRY                = 5
+    ARGS_SUN                     = 6
+    ARGS_SUN_LOCATION            = 7
+    ARGS_SUN_DATETIME            = 8
+    ARGS_RUNNER_CONFIGURATION    = 9
+    ARGS_RESULTS_DATA            = 10
+    ARGS_GROUP_RESULT            = 11
+    ST_STRUCT_COUNT              = 12
+
+class st_abi_info_t(ctypes.Structure, value_mixin):
+    _fields_ = [
+        ("abi_version",   ctypes.c_uint32),
+        ("version_major", ctypes.c_uint32),
+        ("version_minor", ctypes.c_uint32),
+        ("version_patch", ctypes.c_uint32),
+        ("pointer_size",  ctypes.c_uint32),
+        ("reserved",      ctypes.c_uint32),
+    ]
+
 st_uint_t = ctypes.c_uint32
 
 st_return_t = ctypes.c_uint32
@@ -234,6 +267,31 @@ def get_dll(path: str = '') -> ctypes.CDLL:
 
 def setup_dll(path: str = '') -> ctypes.CDLL:
     pdll = get_dll(path)
+
+    pdll.st_get_abi_info.restype  = st_return_t
+    pdll.st_get_abi_info.argtypes = [ctypes.c_uint32,
+                                     ctypes.POINTER(st_abi_info_t)]
+
+    pdll.st_struct_size.restype  = st_return_t
+    pdll.st_struct_size.argtypes = [ctypes.c_uint32,
+                                    ctypes.POINTER(ctypes.c_uint64)]
+
+    pdll.st_struct_field_offset.restype  = st_return_t
+    pdll.st_struct_field_offset.argtypes = [ctypes.c_uint32,
+                                            ctypes.c_uint32,
+                                            ctypes.POINTER(ctypes.c_uint64)]
+
+    pdll.st_abi_check_version.restype  = st_return_t
+    pdll.st_abi_check_version.argtypes = []
+
+    pdll.st_is_success.restype  = st_return_t
+    pdll.st_is_success.argtypes = [ctypes.c_uint32]
+
+    pdll.st_is_error.restype  = st_return_t
+    pdll.st_is_error.argtypes = [ctypes.c_uint32]
+
+    pdll.st_is_warning.restype  = st_return_t
+    pdll.st_is_warning.argtypes = [ctypes.c_uint32]
 
     pdll.st_create_context.restype  = st_return_t
     pdll.st_create_context.argtypes = [ctypes.POINTER(st_context_v2_t),

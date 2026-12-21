@@ -30,10 +30,33 @@ if _find_optix_dll != None:
         find_dll = _find_optix_dll
     except AssertionError: pass
 
-STATIC_FUNC_ARGS = ['args_st_get_installed_runners', 'args_st_is_runner_installed']
-
 def setup_static_dll(path: str = ''):
     pdll = glue.get_dll(path)
+
+    pdll.st_get_abi_info.restype  = glue.st_return_t
+    pdll.st_get_abi_info.argtypes = [ctypes.c_uint32,
+                                     ctypes.POINTER(glue.st_abi_info_t)]
+
+    pdll.st_struct_size.restype  = glue.st_return_t
+    pdll.st_struct_size.argtypes = [ctypes.c_uint32,
+                                    ctypes.POINTER(ctypes.c_uint64)]
+
+    pdll.st_struct_field_offset.restype  = glue.st_return_t
+    pdll.st_struct_field_offset.argtypes = [ctypes.c_uint32,
+                                            ctypes.c_uint32,
+                                            ctypes.POINTER(ctypes.c_uint64)]
+
+    pdll.st_abi_check_version.restype  = glue.st_return_t
+    pdll.st_abi_check_version.argtypes = []
+
+    pdll.st_is_success.restype  = glue.st_return_t
+    pdll.st_is_success.argtypes = [ctypes.c_uint32]
+
+    pdll.st_is_error.restype  = glue.st_return_t
+    pdll.st_is_error.argtypes = [ctypes.c_uint32]
+
+    pdll.st_is_warning.restype  = glue.st_return_t
+    pdll.st_is_warning.argtypes = [ctypes.c_uint32]
 
     pdll.st_get_installed_runners.restype  = glue.st_return_t
     pdll.st_get_installed_runners.argtypes = [ctypes.POINTER(ctypes.c_uint8)]

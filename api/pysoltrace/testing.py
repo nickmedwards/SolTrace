@@ -340,6 +340,17 @@ class STAPIv2TestCase(unittest.TestCase):
             self.assertEqual(getattr(value, field[0]),
                              getattr(check, field[0]))
 
+class ABITests(STAPIv2TestCase):
+    def test_abi_check_version(self):
+        self.assertTrue(api.check_abi_version())
+
+    def test_get_abi_info(self):
+        info = api.get_abi_info()
+        self.assertEqual(info['abi_version'], glue.ST_ABI_VERSION)
+        self.assertEqual(info['version_major'], glue.ST_API_VERSION_MAJOR)
+        self.assertEqual(info['version_minor'], glue.ST_API_VERSION_MINOR)
+        self.assertEqual(info['version_patch'], glue.ST_API_VERSION_PATCH)
+
 class ConstantsTests(STAPIv2TestCase):
     def test_error_code_msg(self):
         self.assertIn(glue.st_return_code.FAILURE, _STC.ST_RETURN_CODE_ERROR_MSG)
