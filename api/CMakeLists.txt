@@ -43,20 +43,28 @@ set(STAPI_IDE_HEADERS
 # Group header files for IDEs
 source_group("Header Files" FILES ${STAPI_IDE_HEADERS})
 
-set(GLUE_STAMP "${CMAKE_CURRENT_BINARY_DIR}/glue_factory.stamp")
+if(SOLTRACE_BUILD_OPTIX_SUPPORT)
+    set(GLUE_STAMP "${CMAKE_CURRENT_BINARY_DIR}/glue_factory_nv.stamp")
+else()
+    set(GLUE_STAMP "${CMAKE_CURRENT_BINARY_DIR}/glue_factory.stamp")
+endif()
 
 add_custom_command(
     OUTPUT ${GLUE_STAMP}
     COMMAND
         ${Python3_EXECUTABLE}
         ${GLUE_FACTORY_ARGS}
+    COMMAND ${CMAKE_COMMAND} -E touch ${GLUE_STAMP}
     DEPENDS
+        stapi_v2_dll
         "${CMAKE_CURRENT_SOURCE_DIR}/stapi_v2.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/glue_factory.py"
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     COMMENT "Running glue_factory.py ..."
     VERBATIM
 )
+
+add_custom_target(stapi_v2_glue ALL DEPENDS ${GLUE_STAMP})
 
 if(NOT SOLTRACE_BUILD_OPTIX_SUPPORT)
     set(PYSOLTRACE_BIN ${CMAKE_CURRENT_SOURCE_DIR}/pysoltrace/pysoltrace/bin/)
