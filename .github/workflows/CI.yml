@@ -358,6 +358,7 @@ jobs:
         python -m venv .venv
         if [ "$RUNNER_OS" = "Windows" ]; then PY="$PWD/.venv/Scripts/python.exe"; else PY="$PWD/.venv/bin/python"; fi
         "$PY" -m pip install dist/*.whl
+        "$PY" $GITHUB_WORKSPACE/api/install_deps.py $GITHUB_WORKSPACE/api/pysoltrace/pyproject.toml
         mkdir testing
         cp api/pysoltrace/{testing.py,sample.json,errors.json} testing/
 
