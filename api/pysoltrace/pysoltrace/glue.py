@@ -262,7 +262,7 @@ def get_dll(path: str = '') -> ctypes.CDLL:
         if isinstance(path, pathlib.Path):
             path = str(path.resolve())
         os.add_dll_directory(path.rsplit(os.sep, maxsplit=1)[0])
-        return ctypes.WinDLL(path, winmode=0)
+        return ctypes.WinDLL(path)
     else: return ctypes.CDLL(path)
 
 def setup_dll(path: str = '') -> ctypes.CDLL:

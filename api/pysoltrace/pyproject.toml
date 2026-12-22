@@ -1,6 +1,6 @@
 # NOTE: the wheel expects the cmake build process to be run before running `py -m build --wheel`
 [build-system]
-requires = ["hatchling == 1.26"]
+requires = ["hatchling == 1.32.4"]
 build-backend = "hatchling.build"
 
 [project]
@@ -31,7 +31,6 @@ classifiers = [
 requires-python = ">=3.11"
 dependencies = [
     "colorama >= 0.4.6",
-    "hatchling >= 1.32.4",
     "numpy >= 2.5.2; python_version > '3.11'", 
     "numpy >= 2.4.6; python_version == '3.11'", 
     "matplotlib >= 3.11.2", 
@@ -41,7 +40,7 @@ dependencies = [
 
 [project.optional-dependencies]
 optix = [
-  "nvsoltrace",
+  "nvsoltrace==0.0.1",
 ]
 
 [project.urls]
@@ -50,23 +49,19 @@ Documentation = "https://github.com/NLR-SolTrace/SolTrace#readme"
 Repository = "https://github.com/NLR-SolTrace/SolTrace.git"
 "Bug Tracker" = "https://github.com/NLR-SolTrace/SolTrace/issues"
 
-[tool.hatch.build.targets.sdist]
+[tool.hatch.build.targets.wheel]
 # exclude development virtual environment and local data files
 include = ["pysoltrace"]
 exclude = [
     "**.csv",
     "**.json",
     "**.pickle",
+    "pysoltrace/demos",
+    "pysoltrace/cst_templates",
 ]
 
-[tool.hatch.build.targets.wheel]
 # include build artifacts in wheel target
 artifacts = ["pysoltrace/bin/**"]
-
-[tool.hatch.build.targets.wheel.force-include]
-# include headers for dot_h generation
-"../stapi_v2.h" = "pysoltrace/include/stapi_v2.h"
-"../../coretrace/simulation_data/solar_position_calculators/solar_position_calculator.hpp" = "pysoltrace/include/solar_position_calculator.hpp"
 
 [tool.hatch.build.targets.wheel.hooks.custom]
 path = "pysoltrace/_whl_tag.py"

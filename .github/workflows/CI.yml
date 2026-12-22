@@ -211,163 +211,115 @@ jobs:
   # job to build pysoltrace wheel on different OSs, only run if the build job succeeds, i.e. the tests pass
   build-wheel:
     needs: build
-
     runs-on: ${{ matrix.os }}
+    # Linux builds inside manylinux_2_28; an empty string means "run on the host"
+    container: ${{ matrix.os == 'ubuntu-latest' && 'quay.io/pypa/manylinux_2_28_x86_64' || '' }}
 
     strategy:
       # Set fail-fast to false to ensure that feedback is delivered for all matrix combinations. Consider changing this to true when your workflow is stable.
       fail-fast: false
 
-      # Set up a matrix to run the following 3 configurations:
-      # 1. <Windows, Release, latest MSVC compiler toolchain>
-      # 2. <Linux, Release, latest GCC compiler toolchain>
-      # 3. <macOS, Release, latest GCC compiler toolchain>
-
       matrix:
         os: [ubuntu-latest, windows-latest, macOS-latest]
-        c_compiler: [gcc, cl]
         include:
-          - os: windows-latest
-            c_compiler: cl
-            cpp_compiler: cl
           - os: ubuntu-latest
-            c_compiler: gcc
-            cpp_compiler: g++
+            embree_file: x86_64.linux.tar.gz
+            embree_sha256: cb3d4402537fc9165c76c3316b8953dcfea523cd1eaf588e2de7639864ee3c57
           - os: macOS-latest
-            c_compiler: gcc
-            cpp_compiler: g++
-        exclude:
+            embree_file: arm64.macosx.zip
+            embree_sha256: 288a5bb1adc3d4cd0f86646008f4ac442b958b1635bf60cecff8f1b232e999a1
           - os: windows-latest
-            c_compiler: gcc
-          - os: ubuntu-latest
-            c_compiler: cl
-          - os: macOS-latest
-            c_compiler: cl
-    
+            embree_file: x64.windows.zip
+            embree_sha256: d951e5e6bd295c54cdd66be9cdb44a4e8c42fb38a99f94f79305e48765fc3454
+        # c_compiler: [gcc, cl]
+        # include:
+        #   - os: windows-latest
+        #     c_compiler: cl
+        #     cpp_compiler: cl
+        #   - os: ubuntu-latest
+        #     c_compiler: gcc
+        #     cpp_compiler: g++
+        #   - os: macOS-latest
+        #     c_compiler: gcc
+        #     cpp_compiler: g++
+        # exclude:
+        #   - os: windows-latest
+        #     c_compiler: gcc
+        #   - os: ubuntu-latest
+        #     c_compiler: cl
+        #   - os: macOS-latest
+        #     c_compiler: cl
+    env:
+      # Only macOS reads this. The TBB shipped with Embree 4.4.0 requires macOS 13.
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+
+    defaults:
+      run:
+        shell: bash
+
     steps:
     - uses: actions/checkout@v5
   
-    # same install steps as the build job
-    # - name: Install lfontconfig
-    #   if: matrix.os == 'ubuntu-latest'
-    #   run: |
-    #     sudo apt-get update
-    #     sudo apt-get install -y libfontconfig1-dev
-
-    - name: Install embree (Ubuntu)
-      if: matrix.os == 'ubuntu-latest'
+    - name: Download Embree
       run: |
-        sudo apt-get update
-        sudo apt-get install -y libembree-dev
-
-    - name: Install embree (macOS)
-      if: matrix.os == 'macOS-latest'
+        file="embree-4.4.0.${{ matrix.embree_file }}"
+        curl -fsSLO "https://github.com/embree/embree/releases/download/v4.4.0/$file"
+        python -c "import hashlib,sys; assert hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest()==sys.argv[2], 'bad checksum'" "$file" "${{ matrix.embree_sha256 }}"
+        mkdir embree
+        if [[ "$file" == *.tar.gz ]]; then tar xzf "$file" -C embree; else unzip -q "$file" -d embree; fi
+        echo "embree_DIR=$GITHUB_WORKSPACE/embree/lib/cmake/embree-4.4.0" >> "$GITHUB_ENV"
+  
+    - name: Build engine
       run: |
-        brew install embree
-
-    - name: Install embree (Windows)
-      if: matrix.os == 'windows-latest'
-      shell: pwsh
-      run: |
-        $embreeVersion = "4.4.0"
-        $embreeUrl = "https://github.com/embree/embree/releases/download/v$embreeVersion/embree-$embreeVersion.x64.windows.zip"
-        $embreeZip = "$env:TEMP\embree.zip"
-        $embreeDir = "C:\embree"
-        
-        Write-Host "Downloading Embree $embreeVersion..."
-        Invoke-WebRequest -Uri $embreeUrl -OutFile $embreeZip
-        
-        Write-Host "Extracting Embree..."
-        Expand-Archive -Path $embreeZip -DestinationPath $embreeDir -Force
-        
-        # $embreeRoot = Get-ChildItem -Path $embreeDir -Directory -Filter "embree*" | Select-Object -First 1
-        $embreeCMake = Join-Path $embreeDir "lib\cmake\embree-$embreeVersion"
-        $embreeLib = Join-Path $embreeDir "bin"
-        
-        # Write-Host "Embree root: $($embreeRoot.FullName)"
-        Write-Host "Embree CMake: $embreeCMake"
-        Write-Host "Embree Lib: $embreeLib"
-        
-        echo "embree_DIR=$embreeCMake" >> $env:GITHUB_ENV
-        echo "$embreeLib" >> $env:GITHUB_PATH
-    
-    - name: Set reusable strings
-      # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
-      id: strings
-      shell: bash
-      run: |
-        echo "build-output-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
-        echo "py-bin-dir=${{ github.workspace }}/api/pysoltrace/pysoltrace/bin/" >> "$GITHUB_OUTPUT"
-
-    - name: Configure CMake
-      # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
-      # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: >
-        cmake -B ${{ steps.strings.outputs.build-output-dir }}
-        -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
-        -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
-        -DCMAKE_BUILD_TYPE=Release
-        -DSOLTRACE_BUILD_GUI=OFF
-        -DSOLTRACE_BUILD_EMBREE_SUPPORT=ON
-        -DSOLTRACE_BUILD_API=ON
-        -DSOLTRACE_BUILD_TESTS=OFF
-        -S ${{ github.workspace }}
-
-    - name: Build
-      # Build your program with the given configuration. Note that --config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
-      # if: matrix.os == 'windows-latest'
-      run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config Release
-
-    # - name: Build-Mac-Linux
-    #   if: matrix.os != 'windows-latest'
-    #   run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config Release
-    
-    # binaries copied in post build step on windows
-    # - name: Get Binaries (Windows)
-    #   if: matrix.os == 'windows-latest'
-    #   run: |
-    #     cp ${{ steps.strings.outputs.build-output-dir }}/coretrace/simdriver/Release/simdriver.exe ${{ steps.strings.outputs.py-bin-dir }}
-    #     cp ${{ steps.strings.outputs.build-output-dir }}/api/Release/stapi_v2.dll ${{ steps.strings.outputs.py-bin-dir }}
-
-        # ls -ld ${{ steps.strings.outputs.py-bin-dir }}
-        # file ${{ steps.strings.outputs.py-bin-dir }}
-        # git ls-files -s ${{ steps.strings.outputs.py-bin-dir }}
-        # ls ${{ steps.strings.outputs.build-output-dir }}/coretrace/simdriver
-        # ls ${{ steps.strings.outputs.build-output-dir }}/api
-        # ls ${{ steps.strings.outputs.py-bin-dir }}
-
-
-    - name: Get Binaries (macOS)
-      if: matrix.os == 'macOS-latest'
-      run: |
-        cp ${{ steps.strings.outputs.build-output-dir }}/coretrace/simdriver/simdriver ${{ steps.strings.outputs.py-bin-dir }}
-        cp ${{ steps.strings.outputs.build-output-dir }}/api/stapi_v2.dylib ${{ steps.strings.outputs.py-bin-dir }}
-
-    - name: Get Binaries (Ubuntu)
-      if: matrix.os == 'ubuntu-latest'
-      run: |
-        cp ${{ steps.strings.outputs.build-output-dir }}/coretrace/simdriver/simdriver ${{ steps.strings.outputs.py-bin-dir }}
-        cp ${{ steps.strings.outputs.build-output-dir }}/api/stapi_v2.so ${{ steps.strings.outputs.py-bin-dir }}
-
-    # python specific steps for building the wheel, need to copy files from build, need to make venv
-    - uses: actions/setup-python@v6
-      with:
-          python-version: '3.14'
-
-    - name: Install build tools
-      run: |
-        python -m pip install --upgrade pip
-        python -m pip install build
-        python -m pip install hatchling==1.32.4
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+          -DSOLTRACE_BUILD_GUI=OFF -DSOLTRACE_BUILD_API=ON \
+          -DSOLTRACE_BUILD_EMBREE_SUPPORT=ON -DSOLTRACE_BUILD_TESTS=OFF
+        cmake --build build --config Release --parallel
 
     - name: Build wheel
-      working-directory: ${{ github.workspace }}/api/pysoltrace
-      run: python -m build --wheel
+      working-directory: api/pysoltrace
+      run: |
+        python -m pip install build
+        python -m build --wheel --outdir ../../dist
+
+    - name: Bundle dependencies (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        LD_LIBRARY_PATH="$GITHUB_WORKSPACE/embree/lib" \
+          auditwheel repair --plat manylinux_2_28_x86_64 -w wheelhouse dist/*.whl
+
+    - name: Bundle dependencies (macOS)
+      if: matrix.os == 'macOS-latest'
+      run: |
+        python -m pip install delocate
+        delocate-wheel --require-archs arm64 -w wheelhouse -v dist/*.whl
+
+    - name: Bundle dependencies (Windows)
+      if: matrix.os == 'windows-latest'
+      run: |
+        python -m pip install delvewheel
+        delvewheel repair --analyze-existing --add-path "$GITHUB_WORKSPACE/embree/bin" -w wheelhouse dist/*.whl
+
+    - name: Check wheel contents
+      run: |
+        python - <<'PY'
+        import glob, zipfile
+        [whl] = glob.glob("wheelhouse/*.whl")
+        names = [n for n in zipfile.ZipFile(whl).namelist() if ".dist-info/" not in n]
+        print("\n".join(names))
+        bad = [n for n in names
+               if n.endswith((".pickle", ".csv", ".json"))
+               or "/demos/" in n
+               or "/cst_templates/" in n]
+        assert not bad, f"unexpected files in wheel: {bad}"
+        assert any(n.startswith("pysoltrace/bin/stapi_v2.") for n in names), "engine library missing"
+        assert any(n.startswith(("pysoltrace.libs/", "pysoltrace/.dylibs/")) for n in names), "Embree not bundled"
+        PY
 
     - uses: actions/upload-artifact@v6
       with:
         name: pysoltrace-wheels-${{ matrix.os }}
-        path: ${{ github.workspace }}/api/pysoltrace/dist/*.whl
+        path: wheelhouse/*.whl
         if-no-files-found: error
 
   # job to test pysoltrace wheels on different OSs and different python versions
@@ -385,91 +337,32 @@ jobs:
         os: [ubuntu-latest, windows-latest, macOS-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
+    defaults:
+      run:
+        shell: bash
+
     steps:
     - uses: actions/checkout@v5
 
-    # install embree
-    - name: Install embree (Ubuntu)
-      if: matrix.os == 'ubuntu-latest'
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y libembree-dev
-
-    # - name: Install embree (macOS)
-    #   if: matrix.os == 'macOS-latest'
-    #   run: |
-    #     brew install embree
-
-    # - name: Install embree (Windows)
-    #   if: matrix.os == 'windows-latest'
-    #   shell: pwsh
-    #   run: |
-    #     $embreeVersion = "4.4.0"
-    #     $embreeUrl = "https://github.com/embree/embree/releases/download/v$embreeVersion/embree-$embreeVersion.x64.windows.zip"
-    #     $embreeZip = "$env:TEMP\embree.zip"
-    #     $embreeDir = "C:\embree"
-        
-    #     Write-Host "Downloading Embree $embreeVersion..."
-    #     Invoke-WebRequest -Uri $embreeUrl -OutFile $embreeZip
-        
-    #     Write-Host "Extracting Embree..."
-    #     Expand-Archive -Path $embreeZip -DestinationPath $embreeDir -Force
-        
-    #     # $embreeRoot = Get-ChildItem -Path $embreeDir -Directory -Filter "embree*" | Select-Object -First 1
-    #     $embreeCMake = Join-Path $embreeDir "lib\cmake\embree-$embreeVersion"
-    #     $embreeLib = Join-Path $embreeDir "bin"
-        
-    #     # Write-Host "Embree root: $($embreeRoot.FullName)"
-    #     Write-Host "Embree CMake: $embreeCMake"
-    #     Write-Host "Embree Lib: $embreeLib"
-        
-    #     echo "embree_DIR=$embreeCMake" >> $env:GITHUB_ENV
-    #     echo "$embreeLib" >> $env:GITHUB_PATH
-
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+    - uses: actions/setup-python@v6
       with:
         python-version: ${{ matrix.python-version }}
 
-    - name: Download wheel artifacts
-      uses: actions/download-artifact@v5
+    - uses: actions/download-artifact@v5
       with:
-        pattern: pysoltrace-wheels-${{ matrix.os }}
-        path: ${{ github.workspace }}/dist/
-        merge-multiple: true
+        name: pysoltrace-wheels-${{ matrix.os }}
+        path: dist
 
-    - name: Set up testing environment
+    - name: Install this exact wheel in a venv
       run: |
-        ls ${{ github.workspace }}/dist/
-        mkdir testing
-        cp ${{ github.workspace }}/api/pysoltrace/testing.py ./testing
-        cp ${{ github.workspace }}/api/pysoltrace/sample.json ./testing
-        cp ${{ github.workspace }}/api/pysoltrace/errors.json ./testing
-        cd ./testing
         python -m venv .venv
+        if [ "$RUNNER_OS" = "Windows" ]; then PY="$PWD/.venv/Scripts/python.exe"; else PY="$PWD/.venv/bin/python"; fi
+        "$PY" -m pip install dist/*.whl
+        mkdir testing
+        cp api/pysoltrace/{testing.py,sample.json,errors.json} testing/
 
-    - name : Activate virtual environment (Ubuntu/MacOS)
-      if: matrix.os != 'windows-latest'
-      working-directory: ./testing
+    - name: Require Embree, then run the tests
+      working-directory: testing
       run: |
-        source .venv/bin/activate
-        python ${{ github.workspace }}/api/install_deps.py ${{ github.workspace }}/api/pysoltrace/pyproject.toml
-        python -m pip install --no-index --find-links=${{ github.workspace }}/dist/ pysoltrace
-        python ./testing.py -v
-
-    - name : Activate virtual environment (Windows)
-      if: matrix.os == 'windows-latest'
-      working-directory: ./testing
-      run: |
-        .venv/Scripts/activate
-        python ${{ github.workspace }}/api/install_deps.py ${{ github.workspace }}/api/pysoltrace/pyproject.toml
-        python -m pip install --no-index --find-links=${{ github.workspace }}/dist/ pysoltrace
-        python ./testing.py -v
-
-    # - name: Install/test wheel
-    #   working-directory: ./testing
-    #     # python -m pip install ${{ github.workspace }}/api/pysoltrace
-    #   run: |
-    #     python -m pip install --upgrade pip
-    #     python -m pip install --no-index --find-links=${{ github.workspace }}/dist/ pysoltrace
-    #     python ./testing.py -v
+        "$PY" -c "from pysoltrace import api; r = api.get_installed_runners(); print(r); assert r['EMBREE'], r"
+        "$PY" testing.py -v
