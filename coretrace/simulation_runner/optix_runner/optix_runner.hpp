@@ -10,6 +10,8 @@
 #include "simulation_result.hpp"
 #include "simulation_runner.hpp"
 
+class grouped_results_OptixRunner_helper;
+
 class OptixRunner : public SolTrace::Runner::SimulationRunner
 {
 public:
@@ -146,6 +148,9 @@ private:
     OptixCSP::Timer m_timer_report;
     OptixCSP::Timer m_timer_get_output;
     OptixCSP::Timer m_timer_report_loop;
+
+    // could use FRIEND_TEST macro, however to avoid linking gtest to prod, forward declare test class and make it a friend
+    friend class ::grouped_results_OptixRunner_helper;
 };
 
 #endif

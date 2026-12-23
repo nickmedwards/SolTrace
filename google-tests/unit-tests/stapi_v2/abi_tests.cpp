@@ -5,7 +5,7 @@
 
 TEST(ABI, ABICheckVersion)
 {
-    ASSERT_TRUE((bool)st_abi_check_version());
+    ASSERT_TRUE(st_abi_check_version() == st_return_code::SUCCESS);
 }
 
 TEST(ABI, GetABIInfo)
